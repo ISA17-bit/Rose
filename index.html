@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,67 +13,23 @@ canvas{display:block}
 #quote{position:fixed;bottom:25%;left:50%;transform:translateX(-50%);width:min(85%,600px);text-align:center;color:#f8e4d5;font:italic clamp(16px,3vw,23px) Georgia,serif;line-height:1.6;letter-spacing:.5px;opacity:0;transition:opacity 1.8s ease;text-shadow:0 2px 15px #000,0 0 20px #b77b61;pointer-events:none}
 #replay{position:fixed;bottom:105px;left:50%;transform:translateX(-50%);padding:10px 20px;border:1px solid #ffffff55;border-radius:30px;background:#17251ddd;color:white;font:13px Arial;letter-spacing:1px;z-index:5}
 #hint{position:fixed;top:18px;left:50%;transform:translateX(-50%);color:#fff9;font:11px Arial;letter-spacing:1.5px;pointer-events:none;transition:opacity 2s;text-shadow:0 1px 5px #000}
-#credit { position:fixed; top:15px; right:15px; bottom:auto; left:auto; z-index:20; color:#f2cdb6; font-size:12px; font-family:inherit; opacity:0.8; pointer-events:none; text-align:right; }
-#startScreen{
- position:fixed;inset:0;z-index:20;
- display:flex;align-items:center;justify-content:center;
- flex-direction:column;
- background:linear-gradient(180deg,#17152deF,#40304eee,#894653ee);
- transition:opacity 1.5s ease,visibility 1.5s ease;
-}
+#credit{position:fixed;top:15px;right:15px;bottom:auto;left:auto;z-index:20;color:#f2cdb6;font-size:12px;font-family:inherit;opacity:.8;pointer-events:none;text-align:right}
+#startScreen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(180deg,#17152deF,#40304eee,#894653ee);transition:opacity 1.5s ease,visibility 1.5s ease}
 #startScreen.hidden{opacity:0;visibility:hidden;pointer-events:none}
-#startTitle{
- color:#f8e8dc;font:clamp(27px,6vw,44px) Georgia,serif;
- letter-spacing:6px;text-align:center;
- text-shadow:0 2px 20px #000;margin-bottom:14px;
-}
-#startSubtitle{
- color:#f2cdb6;font:italic 16px Georgia,serif;
- letter-spacing:3px;margin-bottom:42px;
-}
-#startButton{
- padding:14px 42px;border:1px solid #f8e4d599;
- border-radius:35px;background:#17251ddd;
- color:#fff;font:14px Arial,sans-serif;
- letter-spacing:3px;cursor:pointer;
- box-shadow:0 0 25px #f2cdb633;
- transition:background .3s,transform .3s;
-}
+#startTitle{color:#f8e8dc;font:clamp(27px,6vw,44px) Georgia,serif;letter-spacing:6px;text-align:center;text-shadow:0 2px 20px #000;margin-bottom:14px}
+#startSubtitle{color:#f2cdb6;font:italic 16px Georgia,serif;letter-spacing:3px;margin-bottom:42px}
+#startButton{padding:14px 42px;border:1px solid #f8e4d599;border-radius:35px;background:#17251ddd;color:#fff;font:14px Arial,sans-serif;letter-spacing:3px;cursor:pointer;box-shadow:0 0 25px #f2cdb633;transition:background .3s,transform .3s}
 #startButton:active{transform:scale(.95);background:#55303b}
-
-/* MUSIC PLAYER */
-#musicPlayer{
- position:fixed;bottom:15px;left:50%;
- transform:translateX(-50%);
- width:min(310px,calc(100% - 125px));
- min-width:205px;
- padding:10px 13px;
- border:1px solid #ffffff30;
- border-radius:15px;
- background:#171923d9;
- backdrop-filter:blur(10px);
- -webkit-backdrop-filter:blur(10px);
- color:#f8e4d5;
- z-index:8;
- opacity:0;visibility:hidden;
- transition:opacity .8s,visibility .8s;
-}
+#musicPlayer{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);width:min(310px,calc(100% - 125px));min-width:205px;padding:10px 13px;border:1px solid #ffffff30;border-radius:15px;background:#171923d9;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f8e4d5;z-index:8;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}
 #musicPlayer.visible{opacity:1;visibility:visible}
 #playerTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #songInfo{min-width:0;flex:1}
 #playerLabel{font:9px Arial,sans-serif;letter-spacing:2px;color:#c9a9a2;margin-bottom:4px}
 #songTitle{font:italic 13px Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #playerButtons{display:flex;align-items:center;gap:12px}
-.playerButton{
- border:0;background:transparent;color:#f8e4d5;
- font-size:18px;padding:3px;min-width:23px;
- cursor:pointer;line-height:1;
-}
+.playerButton{border:0;background:transparent;color:#f8e4d5;font-size:18px;padding:3px;min-width:23px;cursor:pointer;line-height:1}
 #playPause{font-size:21px}
-#seekBar{
- width:100%;height:4px;margin:11px 0 5px;
- accent-color:#d99a82;cursor:pointer;
-}
+#seekBar{width:100%;height:4px;margin:11px 0 5px;accent-color:#d99a82;cursor:pointer}
 #timeRow{display:flex;justify-content:space-between;color:#c9b3ae;font:9px Arial,sans-serif}
 @keyframes headingIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:380px){
@@ -122,20 +77,14 @@ canvas{display:block}
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-/* =====================================
-   Add new songs here.
-===================================== */
-
+/* PLAYLIST */
 const playlist=[
  {title:"Rose in Bloom",src:"rose.m4a"},
  {title:"Lonely Rose",src:"lonely-rose.m4a"},
  {title:"Where Beauty Fades",src:"Where_Beauty_Fades.m4a"}
 ];
- 
-/* =====================================
-   Add or remove quotes here.
-===================================== */
 
+/* QUOTES */
 const quotes=[
  "Even endings can be beautiful. Sunsets are proof.",
  "Not everything that fades is lost.",
@@ -150,127 +99,119 @@ const quotes=[
  "The world keeps turning, and so do we.",
  "Even after the last petal falls, the story remains.",
  "Even the sun must leave to remind us how beautiful its light was.",
-"Some endings are simply beginnings dressed in different colours.",
-"The sky never apologizes for turning dark. It knows the light will return.",
-"Perhaps the most beautiful things are those we cannot keep.",
-"Every sunset is proof that goodbye can be beautiful.",
-"The day ends, but its beauty remains.",
-"Not everything that fades away is lost.",
-"Even the brightest skies have their quiet goodbyes.",
-"Some moments are beautiful precisely because they cannot last.",
-"There is poetry in things coming to an end.",
-"The sun sets without sadness, knowing it gave everything it could.",
-"Perhaps goodbye is just another way of saying thank you.",
-"The horizon never holds the sun, yet it welcomes it every evening.",
-"A beautiful ending is still a beautiful thing.",
-"The sky turns gold before surrendering to the night.",
-
-"A rose does not need an audience to bloom.",
-"Even alone, she found a reason to open her petals.",
-"No garden surrounded her, yet she bloomed anyway.",
-"Perhaps loneliness is not the absence of beauty, but the silence surrounding it.",
-"She never asked to be noticed. She simply wanted to bloom.",
-"A single rose can make an empty field feel alive.",
-"Even without someone to admire her, she remained beautiful.",
-"The world passed by, unaware of the little miracle growing beneath the sky.",
-"She stood alone, but never stopped reaching for the sunlight.",
-"Not every flower blooms in a garden.",
-"There is something beautiful about growing where nobody expects you to.",
-"She had no one to tell her she was beautiful, so she learned to believe it herself.",
-"The quietest things often hold the deepest beauty.",
-"Even the loneliest rose belongs beneath the same beautiful sky.",
-"She bloomed in silence, and that was enough.",
-
-"We spend so much time chasing tomorrow that we forget to admire today.",
-"Somewhere between yesterday and tomorrow, there is this beautiful little moment.",
-"Life is not always about reaching somewhere. Sometimes it is about appreciating where you stand.",
-"The world is full of little wonders that nobody stops to notice.",
-"Perhaps being alive is simply having the chance to witness another sunrise.",
-"Time moves quietly, taking nothing but moments and leaving memories.",
-"We are all temporary visitors in a world that never stops turning.",
-"Even the smallest moments deserve to be remembered.",
-"You don't have to be extraordinary to be part of something beautiful.",
-"There is beauty in simply being here.",
-
-"Somewhere, the wind is carrying a story nobody will ever hear.",
-"Silence is not always empty. Sometimes it is full of everything we cannot say.",
-"Let the world hurry. There is no need to rush a sunset.",
-"The grass grows without applause, and perhaps that is its greatest lesson.",
-"Not every moment needs to mean something. Some are simply meant to be felt.",
-"Peace is finding beauty in a moment that asks nothing from you.",
-"The wind never stays, yet it always leaves something behind.",
-"Perhaps happiness is a quiet evening with nowhere else to be.",
-"There is no destination more beautiful than a moment of peace.",
-"Even the world needs a moment to breathe.",
-
-"Some flowers never know how many eyes would have loved to see them bloom.",
-"The saddest part of a beautiful moment is knowing it will become a memory.",
-"Sometimes, all we have left is the beauty of what once was.",
-"A fading light is still light.",
-"There are things we never say, and moments we never get back.",
-"Even the most beautiful chapters must eventually turn their final page.",
-"Perhaps memories are how moments learn to live forever.",
-"Some things are too beautiful to last, but too meaningful to forget.",
-"The world keeps turning, even when our little worlds stand still.",
-"A quiet goodbye can echo longer than a thousand words.",
-
-"Bloom anyway.",
-"Even silence has a soul.",
-"The sky remembers.",
-"Nothing beautiful is ever truly wasted.",
-"Stay a little longer.",
-"Let the moment exist.",
-"Somewhere, it's sunset.",
-"The world is still beautiful.",
-"A little light is enough.",
-"Everything has its season.",
-"Be here, just for now.",
-"The quiet is beautiful.",
-"Even roses have their seasons.",
-"Time makes everything a memory.",
-"Some beauty needs no witness.",
-"Let tomorrow come slowly.",
-"The stars never rush.",
-"Still, she bloomed.",
-"Nothing lasts, and that is okay.",
-"A moment is a lifetime in miniature.",
-
-"The stars appear when the world finally learns to be quiet.",
-"Even the darkest skies have somewhere to hide a little light.",
-"The moon never competes with the sun. They each have their time.",
-"Perhaps the stars are simply the universe reminding us that beauty exists far beyond what we can reach.",
-"Night is not the absence of beauty, but a different kind of it.",
-"Somewhere beneath these stars, another little story is beginning.",
-"The universe is vast, yet somehow this moment feels enough.",
-"Even darkness has its own way of shining.",
-"The stars don't need to be understood to be beautiful.",
-"Tomorrow, the sky will paint itself again.",
-
-"Some people become memories before we are ready to say goodbye.",
-"To have loved something temporary is not a mistake.",
-"Perhaps the greatest gift is having something beautiful to remember.",
-"Some connections remain, even when the moments have passed.",
-"A memory is a little piece of yesterday that refuses to disappear.",
-"Not everything meaningful needs to be held forever.",
-"If a moment made you happy, it was worth existing.",
-"Somewhere in time, there is a version of us still enjoying that moment.",
-"The heart remembers what time cannot keep.",
-"Maybe forever was never about time, but about meaning.",
-
-"And if nobody ever sees her bloom, does that make her any less of a rose?",
-"She was never meant to stay forever. She was only meant to bloom.",
-"When the last petal falls, remember that it was once part of something beautiful.",
-"The sun will set, the flowers will fade, and the world will move on. But for a little while, everything was beautiful.",
-"Perhaps the purpose of a flower was never to last, but to make the world a little more beautiful while it could.",
-"If I could ask the sunset one question, it would be whether it ever regrets leaving.",
-"A thousand flowers may bloom tomorrow, but none will ever bloom in quite the same way.",
-"And so the rose remained, not waiting for someone to find her, but simply enjoying the warmth of the fading sun.",
-"There is no sadness in having bloomed, even if the petals must eventually fall.",
-"If this moment could last forever, perhaps we would never understand just how precious it was."
+ "Some endings are simply beginnings dressed in different colours.",
+ "The sky never apologizes for turning dark. It knows the light will return.",
+ "Perhaps the most beautiful things are those we cannot keep.",
+ "Every sunset is proof that goodbye can be beautiful.",
+ "The day ends, but its beauty remains.",
+ "Not everything that fades away is lost.",
+ "Even the brightest skies have their quiet goodbyes.",
+ "Some moments are beautiful precisely because they cannot last.",
+ "There is poetry in things coming to an end.",
+ "The sun sets without sadness, knowing it gave everything it could.",
+ "Perhaps goodbye is just another way of saying thank you.",
+ "The horizon never holds the sun, yet it welcomes it every evening.",
+ "A beautiful ending is still a beautiful thing.",
+ "The sky turns gold before surrendering to the night.",
+ "A rose does not need an audience to bloom.",
+ "Even alone, she found a reason to open her petals.",
+ "No garden surrounded her, yet she bloomed anyway.",
+ "Perhaps loneliness is not the absence of beauty, but the silence surrounding it.",
+ "She never asked to be noticed. She simply wanted to bloom.",
+ "A single rose can make an empty field feel alive.",
+ "Even without someone to admire her, she remained beautiful.",
+ "The world passed by, unaware of the little miracle growing beneath the sky.",
+ "She stood alone, but never stopped reaching for the sunlight.",
+ "Not every flower blooms in a garden.",
+ "There is something beautiful about growing where nobody expects you to.",
+ "She had no one to tell her she was beautiful, so she learned to believe it herself.",
+ "The quietest things often hold the deepest beauty.",
+ "Even the loneliest rose belongs beneath the same beautiful sky.",
+ "She bloomed in silence, and that was enough.",
+ "We spend so much time chasing tomorrow that we forget to admire today.",
+ "Somewhere between yesterday and tomorrow, there is this beautiful little moment.",
+ "Life is not always about reaching somewhere. Sometimes it is about appreciating where you stand.",
+ "The world is full of little wonders that nobody stops to notice.",
+ "Perhaps being alive is simply having the chance to witness another sunrise.",
+ "Time moves quietly, taking nothing but moments and leaving memories.",
+ "We are all temporary visitors in a world that never stops turning.",
+ "Even the smallest moments deserve to be remembered.",
+ "You don't have to be extraordinary to be part of something beautiful.",
+ "There is beauty in simply being here.",
+ "Somewhere, the wind is carrying a story nobody will ever hear.",
+ "Silence is not always empty. Sometimes it is full of everything we cannot say.",
+ "Let the world hurry. There is no need to rush a sunset.",
+ "The grass grows without applause, and perhaps that is its greatest lesson.",
+ "Not every moment needs to mean something. Some are simply meant to be felt.",
+ "Peace is finding beauty in a moment that asks nothing from you.",
+ "The wind never stays, yet it always leaves something behind.",
+ "Perhaps happiness is a quiet evening with nowhere else to be.",
+ "There is no destination more beautiful than a moment of peace.",
+ "Even the world needs a moment to breathe.",
+ "Some flowers never know how many eyes would have loved to see them bloom.",
+ "The saddest part of a beautiful moment is knowing it will become a memory.",
+ "Sometimes, all we have left is the beauty of what once was.",
+ "A fading light is still light.",
+ "There are things we never say, and moments we never get back.",
+ "Even the most beautiful chapters must eventually turn their final page.",
+ "Perhaps memories are how moments learn to live forever.",
+ "Some things are too beautiful to last, but too meaningful to forget.",
+ "The world keeps turning, even when our little worlds stand still.",
+ "A quiet goodbye can echo longer than a thousand words.",
+ "Bloom anyway.",
+ "Even silence has a soul.",
+ "The sky remembers.",
+ "Nothing beautiful is ever truly wasted.",
+ "Stay a little longer.",
+ "Let the moment exist.",
+ "Somewhere, it's sunset.",
+ "The world is still beautiful.",
+ "A little light is enough.",
+ "Everything has its season.",
+ "Be here, just for now.",
+ "The quiet is beautiful.",
+ "Even roses have their seasons.",
+ "Time makes everything a memory.",
+ "Some beauty needs no witness.",
+ "Let tomorrow come slowly.",
+ "The stars never rush.",
+ "Still, she bloomed.",
+ "Nothing lasts, and that is okay.",
+ "A moment is a lifetime in miniature.",
+ "The stars appear when the world finally learns to be quiet.",
+ "Even the darkest skies have somewhere to hide a little light.",
+ "The moon never competes with the sun. They each have their time.",
+ "Perhaps the stars are simply the universe reminding us that beauty exists far beyond what we can reach.",
+ "Night is not the absence of beauty, but a different kind of it.",
+ "Somewhere beneath these stars, another little story is beginning.",
+ "The universe is vast, yet somehow this moment feels enough.",
+ "Even darkness has its own way of shining.",
+ "The stars don't need to be understood to be beautiful.",
+ "Tomorrow, the sky will paint itself again.",
+ "Some people become memories before we are ready to say goodbye.",
+ "To have loved something temporary is not a mistake.",
+ "Perhaps the greatest gift is having something beautiful to remember.",
+ "Some connections remain, even when the moments have passed.",
+ "A memory is a little piece of yesterday that refuses to disappear.",
+ "Not everything meaningful needs to be held forever.",
+ "If a moment made you happy, it was worth existing.",
+ "Somewhere in time, there is a version of us still enjoying that moment.",
+ "The heart remembers what time cannot keep.",
+ "Maybe forever was never about time, but about meaning.",
+ "And if nobody ever sees her bloom, does that make her any less of a rose?",
+ "She was never meant to stay forever. She was only meant to bloom.",
+ "When the last petal falls, remember that it was once part of something beautiful.",
+ "The sun will set, the flowers will fade, and the world will move on. But for a little while, everything was beautiful.",
+ "Perhaps the purpose of a flower was never to last, but to make the world a little more beautiful while it could.",
+ "If I could ask the sunset one question, it would be whether it ever regrets leaving.",
+ "A thousand flowers may bloom tomorrow, but none will ever bloom in quite the same way.",
+ "And so the rose remained, not waiting for someone to find her, but simply enjoying the warmth of the fading sun.",
+ "There is no sadness in having bloomed, even if the petals must eventually fall.",
+ "If this moment could last forever, perhaps we would never understand just how precious it was."
 ];
 
 const scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2(0x69403c,.0045);
+scene.fog=new THREE.FogExp2(0x69403c,.0038);
 
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,220);
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -279,31 +220,47 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.1;
+renderer.toneMappingExposure=1.0;
 document.body.appendChild(renderer.domElement);
 
 // TERRAIN HEIGHT
 function terrainHeight(x,z){
  const hills=[
-  [-34,-35,15,13],[30,-38,17,16],[-43,12,14,10],
-  [42,16,18,13],[0,-55,20,15],[-8,48,16,9],
-  [55,-5,16,9],[-58,-12,17,11],[-30,39,22,12]
+  [-34,-35,30,2.8],
+  [30,-38,32,3.1],
+  [-43,12,29,2.2],
+  [42,16,31,2.6],
+  [0,-55,35,3.0],
+  [-8,48,30,1.9],
+  [55,-5,29,1.8],
+  [-58,-12,30,2.3],
+  [-30,39,32,2.0]
  ];
+
  let h=0;
+
  for(const hill of hills){
-  const dx=x-hill[0],dz=z-hill[1];
+  const dx=x-hill[0];
+  const dz=z-hill[1];
   const d=(dx*dx+dz*dz)/(hill[2]*hill[2]);
   h+=hill[3]*Math.exp(-d*.5);
  }
- h+=.16*Math.sin(x*.12+z*.055);
- h+=.12*Math.sin(z*.16-x*.07);
+
+ h+=.035*Math.sin(x*.12+z*.055);
+ h+=.025*Math.sin(z*.16-x*.07);
+ h+=.018*Math.sin(x*.31+z*.22);
+
  const near=Math.exp(-(x*x+z*z)/100);
  h*=1-near*.9;
+
+ const centralHill=1.15*Math.exp(-(x*x+z*z)/38);
+ h+=centralHill;
+
  return Math.max(-.15,h);
 }
 
 // CAMERA
-const target=new THREE.Vector3(0,3.65,0);
+const target=new THREE.Vector3(0,4.8,0);
 let yaw=Math.atan2(6,12);
 let pitch=1.16;
 let distance=13.6;
@@ -382,19 +339,31 @@ renderer.domElement.addEventListener('wheel',e=>{
  clampCamera();
 },{passive:true});
 
-// LIGHTING
-scene.add(new THREE.HemisphereLight(0xffd8bd,0x172019,2));
-const key=new THREE.DirectionalLight(0xffc18e,3);
-key.position.set(-5,12,5);
+// LIGHTING — SUN AND SHADOWS ALIGNED
+scene.add(new THREE.HemisphereLight(0xffd8bd,0x172019,1.45));
+
+const key=new THREE.DirectionalLight(0xffc18e,2.2);
+key.position.set(-55,22,75);
+key.target.position.set(0,0,0);
 key.castShadow=true;
 key.shadow.mapSize.set(1024,1024);
+key.shadow.camera.left=-35;
+key.shadow.camera.right=35;
+key.shadow.camera.top=35;
+key.shadow.camera.bottom=-35;
+key.shadow.camera.near=.1;
+key.shadow.camera.far=180;
+key.shadow.bias=-0.00015;
+key.shadow.normalBias=.025;
+key.shadow.radius=4;
 scene.add(key);
+scene.add(key.target);
 
-const sunsetLight=new THREE.PointLight(0xff713e,45,100);
+const sunsetLight=new THREE.PointLight(0xff713e,25,100);
 sunsetLight.position.set(-55,13,65);
 scene.add(sunsetLight);
 
-const rim=new THREE.PointLight(0x8d001b,12,15);
+const rim=new THREE.PointLight(0x8d001b,5,15);
 rim.position.set(3,5,-3);
 scene.add(rim);
 
@@ -436,7 +405,6 @@ sunCtx.fillRect(0,0,256,256);
 const sunTexture=new THREE.CanvasTexture(sunCanvas);
 sunTexture.colorSpace=THREE.SRGBColorSpace;
 
-// SUN
 const sun=new THREE.Mesh(
  new THREE.SphereGeometry(1.45,48,48),
  new THREE.MeshBasicMaterial({map:sunTexture})
@@ -461,6 +429,7 @@ function makeGlowTexture(){
  return tex;
 }
 const glowTexture=makeGlowTexture();
+
 const halo=new THREE.Sprite(new THREE.SpriteMaterial({
  map:glowTexture,color:0xffc18b,transparent:true,
  opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false
@@ -477,23 +446,228 @@ outerHalo.position.copy(sun.position);
 outerHalo.scale.set(23,23,1);
 scene.add(outerHalo);
 
+// SUN RAYS
+function createSunRays(){
+ const canvas=document.createElement('canvas');
+ canvas.width=512;
+ canvas.height=512;
+ const c=canvas.getContext('2d');
+ c.translate(256,256);
+
+ const glow=c.createRadialGradient(0,0,12,0,0,250);
+ glow.addColorStop(0,'rgba(255,229,177,.25)');
+ glow.addColorStop(.25,'rgba(255,199,143,.13)');
+ glow.addColorStop(.6,'rgba(255,171,115,.035)');
+ glow.addColorStop(1,'rgba(255,160,100,0)');
+ c.fillStyle=glow;
+ c.fillRect(-256,-256,512,512);
+
+ for(let i=0;i<30;i++){
+  const angle=i/30*Math.PI*2;
+  const length=165+Math.random()*75;
+  const width=4+Math.random()*11;
+
+  c.save();
+  c.rotate(angle);
+
+  const ray=c.createLinearGradient(0,0,0,-length);
+  ray.addColorStop(0,'rgba(255,239,196,.24)');
+  ray.addColorStop(.25,'rgba(255,216,163,.12)');
+  ray.addColorStop(.65,'rgba(255,193,139,.035)');
+  ray.addColorStop(1,'rgba(255,180,125,0)');
+
+  c.fillStyle=ray;
+  c.beginPath();
+  c.moveTo(-width*.35,0);
+  c.lineTo(-width,-length);
+  c.lineTo(width,-length);
+  c.lineTo(width*.35,0);
+  c.closePath();
+  c.fill();
+  c.restore();
+ }
+
+ const texture=new THREE.CanvasTexture(canvas);
+ texture.colorSpace=THREE.SRGBColorSpace;
+ return texture;
+}
+
+const sunRays=new THREE.Sprite(new THREE.SpriteMaterial({
+ map:createSunRays(),
+ color:0xffe0b0,
+ transparent:true,
+ opacity:.7,
+ blending:THREE.AdditiveBlending,
+ depthWrite:false,
+ fog:false
+}));
+sunRays.position.copy(sun.position);
+sunRays.scale.set(34,34,1);
+sunRays.renderOrder=2;
+scene.add(sunRays);
+
+// SUN GLARE
+function createGlareTexture(){
+ const canvas=document.createElement('canvas');
+ canvas.width=512;
+ canvas.height=256;
+ const c=canvas.getContext('2d');
+
+ const glow=c.createRadialGradient(256,128,2,256,128,125);
+ glow.addColorStop(0,'rgba(255,247,220,.48)');
+ glow.addColorStop(.18,'rgba(255,222,171,.24)');
+ glow.addColorStop(.48,'rgba(255,178,130,.09)');
+ glow.addColorStop(1,'rgba(255,160,110,0)');
+ c.fillStyle=glow;
+ c.fillRect(0,0,512,256);
+
+ const streak=c.createLinearGradient(0,128,512,128);
+ streak.addColorStop(0,'rgba(255,190,135,0)');
+ streak.addColorStop(.3,'rgba(255,220,175,.04)');
+ streak.addColorStop(.5,'rgba(255,239,204,.24)');
+ streak.addColorStop(.7,'rgba(255,205,155,.04)');
+ streak.addColorStop(1,'rgba(255,190,135,0)');
+ c.fillStyle=streak;
+ c.fillRect(0,112,512,32);
+
+ const texture=new THREE.CanvasTexture(canvas);
+ texture.colorSpace=THREE.SRGBColorSpace;
+ return texture;
+}
+
+const sunGlare=new THREE.Sprite(new THREE.SpriteMaterial({
+ map:createGlareTexture(),
+ color:0xffd5a0,
+ transparent:true,
+ opacity:.65,
+ blending:THREE.AdditiveBlending,
+ depthWrite:false,
+ fog:false
+}));
+sunGlare.position.copy(sun.position);
+sunGlare.scale.set(28,13,1);
+sunGlare.renderOrder=3;
+scene.add(sunGlare);
+
+// PROCEDURAL CLOUD TEXTURE
+function createCloudTexture(seed=1){
+ const canvas=document.createElement('canvas');
+ canvas.width=512;
+ canvas.height=256;
+ const c=canvas.getContext('2d');
+
+ let randomSeed=seed;
+ function random(){
+  randomSeed=(randomSeed*16807)%2147483647;
+  return (randomSeed-1)/2147483646;
+ }
+
+ const base=c.createRadialGradient(256,145,12,256,145,230);
+ base.addColorStop(0,'rgba(255,255,255,.32)');
+ base.addColorStop(.45,'rgba(255,255,255,.2)');
+ base.addColorStop(1,'rgba(255,255,255,0)');
+ c.fillStyle=base;
+ c.fillRect(0,0,512,256);
+
+ for(let i=0;i<24;i++){
+  const x=45+random()*422;
+  const y=65+random()*112;
+  const rx=24+random()*65;
+  const ry=15+random()*35;
+
+  c.save();
+  c.translate(x,y);
+  c.scale(1,ry/rx);
+
+  const puff=c.createRadialGradient(0,0,rx*.08,0,0,rx);
+  puff.addColorStop(0,'rgba(255,255,255,.42)');
+  puff.addColorStop(.42,'rgba(255,255,255,.27)');
+  puff.addColorStop(.76,'rgba(255,255,255,.10)');
+  puff.addColorStop(1,'rgba(255,255,255,0)');
+
+  c.fillStyle=puff;
+  c.beginPath();
+  c.arc(0,0,rx,0,Math.PI*2);
+  c.fill();
+  c.restore();
+ }
+
+ const underside=c.createLinearGradient(0,115,0,230);
+ underside.addColorStop(0,'rgba(255,190,145,0)');
+ underside.addColorStop(.55,'rgba(255,165,130,.10)');
+ underside.addColorStop(1,'rgba(105,54,69,.08)');
+ c.fillStyle=underside;
+ c.fillRect(0,100,512,156);
+
+ const texture=new THREE.CanvasTexture(canvas);
+ texture.colorSpace=THREE.SRGBColorSpace;
+ texture.minFilter=THREE.LinearMipmapLinearFilter;
+ texture.magFilter=THREE.LinearFilter;
+ return texture;
+}
+
+// LAYERED CLOUD FORMATIONS
+const cloudLayers=[];
+
+function addCloud(x,y,z,width,height,opacity,tint,seed){
+ const material=new THREE.SpriteMaterial({
+  map:createCloudTexture(seed),
+  color:tint,
+  transparent:true,
+  opacity,
+  depthWrite:false,
+  fog:false
+ });
+
+ const cloud=new THREE.Sprite(material);
+ cloud.position.set(x,y,z);
+ cloud.scale.set(width,height,1);
+ cloud.renderOrder=-2;
+ scene.add(cloud);
+
+ cloudLayers.push({
+  sprite:cloud,
+  originalX:x,
+  speed:.012+seed*.0007,
+  phase:seed*.8
+ });
+}
+
+addCloud(-38,9,55,28,12,.36,0xb98b83,2);
+addCloud(-66,10,68,32,13,.32,0xd09a83,4);
+addCloud(-12,12,72,27,11,.27,0xb98782,6);
+
+addCloud(-48,8,48,22,9,.31,0xf0b08c,8);
+addCloud(-75,8,50,25,10,.28,0xc58d83,10);
+addCloud(-25,10,55,24,10,.25,0xe2a187,12);
+
+addCloud(-58,17,70,24,8,.20,0xa88a9a,14);
+addCloud(-24,17,85,27,9,.18,0xc59a9a,16);
+
 // LANDSCAPE
 const terrainGeometry=new THREE.PlaneGeometry(150,150,240,240);
 terrainGeometry.rotateX(-Math.PI/2);
 const terrainPositions=terrainGeometry.attributes.position;
 const terrainColors=[];
-const valleyColor=new THREE.Color(0x263f27);
-const lowColor=new THREE.Color(0x304c2c);
-const highColor=new THREE.Color(0x56653a);
+const valleyColor=new THREE.Color(0x263b25);
+const lowColor=new THREE.Color(0x405b32);
+const highColor=new THREE.Color(0x667044);
 
 for(let i=0;i<terrainPositions.count;i++){
  const x=terrainPositions.getX(i);
  const z=terrainPositions.getZ(i);
  const h=terrainHeight(x,z);
  terrainPositions.setY(i,h);
- const blend=THREE.MathUtils.clamp(h/12,0,1);
- const color=valleyColor.clone().lerp(lowColor,Math.min(.8,blend+.2));
- color.lerp(highColor,blend*.42);
+
+ const variation=
+  Math.sin(x*.19+z*.13)*.035+
+  Math.sin(x*.37-z*.29)*.018;
+
+ const blend=THREE.MathUtils.clamp(h/4.5,0,1);
+ const color=valleyColor.clone().lerp(lowColor,.3+blend*.3);
+ color.lerp(highColor,blend*.16);
+ color.multiplyScalar(1+variation);
+
  terrainColors.push(color.r,color.g,color.b);
 }
 terrainGeometry.attributes.position.needsUpdate=true;
@@ -507,7 +681,9 @@ const terrain=new THREE.Mesh(
 terrain.receiveShadow=true;
 scene.add(terrain);
 
-// GRASS
+// GRASS AND WIND
+const windUniform={value:0};
+
 const grassGeometry=new THREE.BufferGeometry();
 grassGeometry.setAttribute('position',new THREE.Float32BufferAttribute([
  -.045,0,0,.045,0,0,.015,.25,0,
@@ -518,6 +694,29 @@ grassGeometry.computeVertexNormals();
 const grassMaterial=new THREE.MeshStandardMaterial({
  color:0xffffff,side:THREE.DoubleSide,roughness:1,vertexColors:true
 });
+
+grassMaterial.onBeforeCompile=shader=>{
+ shader.uniforms.uWindTime=windUniform;
+
+ shader.vertexShader=shader.vertexShader.replace(
+  '#include <common>',
+  `#include <common>
+   uniform float uWindTime;`
+ );
+
+ shader.vertexShader=shader.vertexShader.replace(
+  '#include <begin_vertex>',
+  `#include <begin_vertex>
+   float windPhase=uWindTime*1.15+
+   instanceMatrix[3].x*.13+
+   instanceMatrix[3].z*.11;
+   transformed.x+=(sin(windPhase)*.10+
+   sin(windPhase*.57)*.035)*position.y;`
+ );
+};
+
+grassMaterial.customProgramCacheKey=()=> 'rose-grass-wind-v1';
+
 const grassCount=12000;
 const grass=new THREE.InstancedMesh(grassGeometry,grassMaterial,grassCount);
 grass.frustumCulled=false;
@@ -530,17 +729,27 @@ while(placed<grassCount){
  const x=Math.cos(angle)*radius;
  const z=Math.sin(angle)*radius;
  if(Math.hypot(x,z)<.24)continue;
+
  dummy.position.set(x,terrainHeight(x,z),z);
  dummy.rotation.set((Math.random()-.5)*.28,Math.random()*Math.PI,(Math.random()-.5)*.48);
- const scale=.55+Math.random()*1.5;
- dummy.scale.set(scale,scale,scale);
+
+ const scaleY=.45+Math.random()*1.45;
+ const scaleX=.65+Math.random()*.65;
+ dummy.scale.set(scaleX,scaleY,scaleX);
+
  dummy.updateMatrix();
  grass.setMatrixAt(placed,dummy.matrix);
- const shade=.7+Math.random()*.5;
- grass.setColorAt(placed,new THREE.Color(.20*shade,.43*shade,.15*shade));
+
+ const shade=.72+Math.random()*.48;
+ grass.setColorAt(placed,new THREE.Color(.19*shade,.39*shade,.14*shade));
  placed++;
 }
 scene.add(grass);
+
+// PLANT GROUP
+const plantGroup=new THREE.Group();
+plantGroup.position.y=terrainHeight(0,0);
+scene.add(plantGroup);
 
 // STEM
 const stemCurve=new THREE.CatmullRomCurve3([
@@ -550,68 +759,206 @@ const stemCurve=new THREE.CatmullRomCurve3([
  new THREE.Vector3(.08,2.6,0),
  new THREE.Vector3(0,3.45,0)
 ]);
+
+const stemGeometry=new THREE.TubeGeometry(stemCurve,48,.045,10,false);
+const stemBasePositions=stemGeometry.attributes.position.array.slice();
+
 const stem=new THREE.Mesh(
- new THREE.TubeGeometry(stemCurve,48,.045,10,false),
- new THREE.MeshStandardMaterial({color:0x28552c,roughness:.85})
+ stemGeometry,
+ new THREE.MeshStandardMaterial({color:0x28552c,roughness:.9})
 );
 stem.castShadow=true;
-stem.scale.y=.001;
-scene.add(stem);
+plantGroup.add(stem);
 
 // FLOWER
 const flower=new THREE.Group();
 flower.position.set(0,3.45,0);
-scene.add(flower);
+plantGroup.add(flower);
 
-function createPetal({angle,width,length,spread,color,kind="petal",layer=0}){
- const rows=20,cols=10;
+// LEAVES
+const leaves=[];
+
+function createLeaf(side,y,length,width){
+ const group=new THREE.Group();
+ group.position.set(0,y,0);
+ group.rotation.z=side*-1.05;
+
+ const rows=14,cols=8;
  const positions=new Float32Array((rows+1)*(cols+1)*3);
  const indices=[];
+
  for(let i=0;i<rows;i++){
   for(let j=0;j<cols;j++){
    const a=i*(cols+1)+j,b=a+cols+1;
    indices.push(a,b,a+1,b,b+1,a+1);
   }
  }
+
  const geo=new THREE.BufferGeometry();
  geo.setIndex(indices);
  geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+
+ for(let i=0;i<=rows;i++){
+  const v=i/rows;
+  const taper=Math.pow(Math.sin(Math.PI*v),.7);
+  for(let j=0;j<=cols;j++){
+   const u=j/cols-.5;
+   const k=(i*(cols+1)+j)*3;
+   positions[k]=u*width*2*taper;
+   positions[k+1]=v*length;
+   positions[k+2]=(1-Math.abs(u)*2)*.045*taper+Math.sin(v*Math.PI)*.018;
+  }
+ }
+
+ geo.attributes.position.needsUpdate=true;
+ geo.computeVertexNormals();
+
+ const leaf=new THREE.Mesh(
+  geo,
+  new THREE.MeshStandardMaterial({
+   color:0x285d32,roughness:.85,side:THREE.DoubleSide
+  })
+ );
+ leaf.castShadow=true;
+ leaf.receiveShadow=true;
+ group.add(leaf);
+
+ const veinCurve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0,0,.012),
+  new THREE.Vector3(0,length*.35,.045),
+  new THREE.Vector3(0,length*.7,.035),
+  new THREE.Vector3(0,length,.01)
+ ]);
+
+ const vein=new THREE.Mesh(
+  new THREE.TubeGeometry(veinCurve,16,.004,5,false),
+  new THREE.MeshStandardMaterial({color:0x76945a,roughness:1})
+ );
+ group.add(vein);
+
+ plantGroup.add(group);
+ leaves.push(group);
+}
+
+createLeaf(1,.75,.65,.19);
+createLeaf(-1,1.45,.72,.21);
+createLeaf(1,2.2,.58,.17);
+
+// THORNS
+const thornMaterial=new THREE.MeshStandardMaterial({color:0x24472a,roughness:.9});
+
+for(let i=0;i<5;i++){
+ const thorn=new THREE.Mesh(
+  new THREE.ConeGeometry(.025,.15,7),
+  thornMaterial
+ );
+ thorn.position.set(i%2===0?-.035:.035,.45+i*.55,0);
+ thorn.rotation.z=i%2===0?-.9:.9;
+ thorn.castShadow=true;
+ plantGroup.add(thorn);
+}
+
+// PETAL CREATION
+function createPetal({
+ angle,width,length,spread,color,
+ kind="petal",layer=0
+}){
+ const rows=28,cols=16;
+ const positions=new Float32Array((rows+1)*(cols+1)*3);
+ const indices=[];
+
+ for(let i=0;i<rows;i++){
+  for(let j=0;j<cols;j++){
+   const a=i*(cols+1)+j;
+   const b=a+cols+1;
+   indices.push(a,b,a+1,b,b+1,a+1);
+  }
+ }
+
+ const geo=new THREE.BufferGeometry();
+ geo.setIndex(indices);
+ geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+
  const mat=new THREE.MeshPhysicalMaterial({
-  color,roughness:.4,clearcoat:.25,clearcoatRoughness:.45,side:THREE.DoubleSide
+  color,
+  roughness:.72,
+  clearcoat:.035,
+  clearcoatRoughness:.8,
+  sheen:.5,
+  sheenColor:new THREE.Color(0x9c3045),
+  side:THREE.DoubleSide
  });
+
  const mesh=new THREE.Mesh(geo,mat);
  mesh.rotation.y=angle;
  mesh.castShadow=true;
  mesh.receiveShadow=true;
  flower.add(mesh);
 
- function update(amount){
+ function update(amount,windPhase=0,windStrength=0){
   const p=geo.attributes.position;
+
   for(let i=0;i<=rows;i++){
    const v=i/rows;
+
    for(let j=0;j<=cols;j++){
     const u=j/cols-.5;
-    const taper=Math.pow(Math.sin(Math.PI*v),.7);
+    const across=u*2;
+
+    const taper=Math.pow(Math.sin(Math.PI*v),.65);
+    const edgeWave=
+     1+.035*Math.sin(v*19+angle*2+u*7)+
+     .018*Math.sin(v*31+u*12);
+
     let x,y,z;
+
     if(kind==="sepal"){
-     x=u*width*2*taper;
+     x=u*width*2*taper*edgeWave;
      y=-v*length;
-     z=v*spread+Math.sin(v*Math.PI)*.035;
+     z=v*spread+
+       Math.sin(v*Math.PI)*.035+
+       (1-across*across)*.018;
     }else{
-     const petalWidth=width*taper;
+     const petalWidth=width*taper*edgeWave;
      const closedHeight=v*length;
      const openHeight=v*length*(1-amount*.67);
+
      x=u*petalWidth*2;
-     y=closedHeight*(1-amount)+openHeight*amount+Math.sin(v*Math.PI)*.045*(1-amount);
-     z=v*(.075+spread*amount)+Math.sin(v*Math.PI)*.035+layer*.018;
+
+     y=closedHeight*(1-amount)+openHeight*amount+
+       Math.sin(v*Math.PI)*.045*(1-amount);
+
+     const cup=(1-across*across)*.075*taper;
+
+     const curledEdge=
+      Math.pow(Math.abs(across),3)*
+      Math.sin(v*Math.PI)*.035;
+
+     const naturalFold=
+      Math.sin(v*7+angle*3+u*4)*.012*taper;
+
+     z=v*(.075+spread*amount)+
+       Math.sin(v*Math.PI)*.035+
+       layer*.018+
+       cup+
+       curledEdge+
+       naturalFold;
+
+     x+=Math.sin(windPhase+angle)*windStrength*v*v*.018;
+     z+=Math.cos(windPhase*.8+angle)*windStrength*v*v*.014;
     }
+
     const k=(i*(cols+1)+j)*3;
-    p.array[k]=x;p.array[k+1]=y;p.array[k+2]=z;
+    p.array[k]=x;
+    p.array[k+1]=y;
+    p.array[k+2]=z;
    }
   }
+
   p.needsUpdate=true;
   geo.computeVertexNormals();
  }
+
  update(0);
  return {mesh,update};
 }
@@ -620,26 +967,31 @@ function createPetal({angle,width,length,spread,color,kind="petal",layer=0}){
 const sepals=[];
 for(let i=0;i<4;i++){
  sepals.push(createPetal({
-  angle:i*Math.PI/2+Math.PI/4,width:.16,length:.32,
-  spread:.34,color:0x285f30,kind:"sepal"
+  angle:i*Math.PI/2+Math.PI/4,
+  width:.16,length:.32,spread:.34,
+  color:0x285f30,kind:"sepal"
  }));
 }
 
 // PETALS
 const petals=[];
 const layers=[
- {count:5,width:.25,length:.83,spread:.42,color:0x650016},
- {count:6,width:.23,length:.75,spread:.36,color:0x78001b},
- {count:7,width:.19,length:.66,spread:.29,color:0x8b0921},
- {count:6,width:.15,length:.53,spread:.22,color:0x570012}
+ {count:5,width:.28,length:.82,spread:.40,color:0x620015},
+ {count:7,width:.25,length:.76,spread:.36,color:0x750019},
+ {count:9,width:.21,length:.67,spread:.30,color:0x850c24},
+ {count:10,width:.17,length:.56,spread:.23,color:0x690019}
 ];
+
 layers.forEach((layer,index)=>{
  for(let i=0;i<layer.count;i++){
   const angle=i/layer.count*Math.PI*2+index*.27;
+
   const p=createPetal({
    angle,width:layer.width,length:layer.length,
-   spread:layer.spread,color:layer.color,layer:index
+   spread:layer.spread,color:layer.color,
+   layer:index
   });
+
   petals.push({...p,delay:index*.09+(i%3)*.025});
  }
 });
@@ -648,6 +1000,7 @@ layers.forEach((layer,index)=>{
 const centreGroup=new THREE.Group();
 centreGroup.position.y=.12;
 flower.add(centreGroup);
+
 const centre=new THREE.Mesh(
  new THREE.SphereGeometry(.105,24,20),
  new THREE.MeshStandardMaterial({color:0x39000d,roughness:.65})
@@ -672,18 +1025,22 @@ centreGroup.add(spiral);
 const particleCount=180;
 const particlePositions=new Float32Array(particleCount*3);
 const particleSpeeds=[];
+
 for(let i=0;i<particleCount;i++){
  particlePositions[i*3]=(Math.random()-.5)*12;
  particlePositions[i*3+1]=Math.random()*10;
  particlePositions[i*3+2]=(Math.random()-.5)*7;
  particleSpeeds.push(.25+Math.random()*.65);
 }
+
 const particleGeometry=new THREE.BufferGeometry();
 particleGeometry.setAttribute('position',new THREE.BufferAttribute(particlePositions,3));
+
 const particleMaterial=new THREE.PointsMaterial({
  color:0xffc58e,size:.055,transparent:true,opacity:.75,
  depthWrite:false,blending:THREE.AdditiveBlending
 });
+
 const particles=new THREE.Points(particleGeometry,particleMaterial);
 scene.add(particles);
 
@@ -702,6 +1059,7 @@ function showQuote(){
   do{next=Math.floor(Math.random()*quotes.length)}
   while(next===currentQuote);
  }
+
  currentQuote=next;
  quoteElement.style.opacity=0;
 
@@ -737,32 +1095,74 @@ function animate(now){
   const dt=Math.min((now-previous)/1000,.05);
   previous=now;
 
-  stem.scale.y=Math.max(.001,smooth(t/3.8));
+  // STEM GROWTH
+  const stemGrowth=smooth(t/3.8);
+  plantGroup.scale.y=Math.max(.001,stemGrowth);
 
+  // SHARED WIND
+  const windPhase=t*.85;
+  const windStrength=.65+Math.sin(t*.23)*.15+Math.sin(t*.51)*.1;
+  windUniform.value=t;
+
+  // STEM BENDING
+  const bendX=Math.sin(windPhase)*.075*windStrength;
+  const bendZ=Math.cos(windPhase*.8)*.045*windStrength;
+
+  const stemPositions=stem.geometry.attributes.position;
+  const array=stemPositions.array;
+
+  for(let i=0;i<array.length;i+=3){
+   const y=stemBasePositions[i+1];
+   const factor=Math.pow(THREE.MathUtils.clamp(y/3.45,0,1),2);
+   array[i]=stemBasePositions[i]+bendX*factor;
+   array[i+1]=stemBasePositions[i+1];
+   array[i+2]=stemBasePositions[i+2]+bendZ*factor;
+  }
+
+  stemPositions.needsUpdate=true;
+  stem.geometry.computeVertexNormals();
+
+  // FLOWER FOLLOWS STEM
+  flower.position.x=bendX;
+  flower.position.z=bendZ;
+
+  // LEAF MOVEMENT
+  for(let i=0;i<leaves.length;i++){
+   const phase=windPhase+i*1.7;
+   leaves[i].rotation.x=Math.sin(phase)*.035*windStrength;
+   leaves[i].rotation.z=-1.05*(i%2===0?1:-1)+Math.sin(phase)*.012*windStrength;
+  }
+
+  // SEPALS
   const sepalGrowth=smooth((t-3.85)/.8);
   for(const s of sepals){
    s.mesh.visible=sepalGrowth>.001;
    s.mesh.scale.setScalar(Math.max(.001,sepalGrowth));
   }
 
-  const opening=smooth((t-7)/4);
+  // PETALS
+  const opening=smooth((t-7)/4)*.8;
   for(const p of petals){
    const growth=smooth((t-4.05-p.delay)/1.6);
    const localOpen=smooth((opening-p.delay)/.9);
    p.mesh.visible=growth>.001;
    p.mesh.scale.setScalar(Math.max(.001,growth));
-   p.update(localOpen);
+   p.update(localOpen,windPhase,windStrength);
   }
 
+  // FLOWER CENTRE
   centreGroup.scale.setScalar(smooth((t-9)/1.2));
-  flower.rotation.y=Math.sin(t*.45)*.025;
-  flower.rotation.z=Math.sin(t*.35)*.012;
 
+  flower.rotation.y=Math.sin(t*.45)*.025+Math.sin(windPhase)*.012;
+  flower.rotation.z=Math.sin(windPhase*.7)*.018;
+
+  // PARTICLES
   const pos=particleGeometry.attributes.position;
   for(let i=0;i<particleCount;i++){
    const k=i*3;
    pos.array[k+1]-=particleSpeeds[i]*dt;
    pos.array[k]+=Math.sin(t*.7+i)*.0015;
+
    if(pos.array[k+1]<-.5){
     pos.array[k+1]=9+Math.random()*2;
     pos.array[k]=(Math.random()-.5)*12;
@@ -771,8 +1171,18 @@ function animate(now){
   }
   pos.needsUpdate=true;
 
+  // SUNLIGHT ANIMATION
   halo.material.opacity=.82+Math.sin(t*.35)*.08;
   outerHalo.material.opacity=.4+Math.sin(t*.25)*.05;
+  sunRays.material.opacity=.66+Math.sin(t*.2)*.055;
+  sunGlare.material.opacity=.58+Math.sin(t*.3)*.06;
+
+  // SLOW CLOUD MOVEMENT
+  for(const layer of cloudLayers){
+   layer.sprite.position.x=
+    layer.originalX+Math.sin(t*layer.speed+layer.phase)*1.15;
+   layer.sprite.position.y+=Math.sin(t*.12+layer.phase)*.0007;
+  }
  }
 
  renderer.render(scene,camera);
@@ -864,9 +1274,7 @@ document.getElementById('nextSong').addEventListener('click',nextSong);
 document.getElementById('previousSong').addEventListener('click',previousSong);
 playPauseButton.addEventListener('click',togglePlayback);
 
-music.addEventListener('ended',()=>{
- nextSong();
-});
+music.addEventListener('ended',()=>nextSong());
 
 music.addEventListener('loadedmetadata',()=>{
  durationText.textContent=formatTime(music.duration);
