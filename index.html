@@ -11,8 +11,8 @@ body{margin:0;overflow:hidden;background:#17121b;touch-action:none}
 canvas{display:block}
 #heading{position:fixed;top:8%;left:0;width:100%;text-align:center;color:#f8e8dc;font-family:Georgia,serif;font-size:clamp(25px,5vw,43px);letter-spacing:7px;opacity:0;animation:headingIn 3s ease 1s forwards;text-shadow:0 2px 20px #000;pointer-events:none}
 #subtitle{display:block;margin-top:13px;font:italic 15px Georgia,serif;letter-spacing:3px;color:#f2cdb6}
-#quote{position:fixed;bottom:13%;left:50%;transform:translateX(-50%);width:min(85%,600px);text-align:center;color:#f8e4d5;font:italic clamp(16px,3vw,23px) Georgia,serif;line-height:1.6;letter-spacing:.5px;opacity:0;transition:opacity 1.8s ease;text-shadow:0 2px 15px #000,0 0 20px #b77b61;pointer-events:none}
-#replay{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:11px 22px;border:1px solid #ffffff55;border-radius:30px;background:#17251ddd;color:white;font:14px Arial;letter-spacing:1px;z-index:5}
+#quote{position:fixed;bottom:19%;left:50%;transform:translateX(-50%);width:min(85%,600px);text-align:center;color:#f8e4d5;font:italic clamp(16px,3vw,23px) Georgia,serif;line-height:1.6;letter-spacing:.5px;opacity:0;transition:opacity 1.8s ease;text-shadow:0 2px 15px #000,0 0 20px #b77b61;pointer-events:none}
+#replay{position:fixed;bottom:105px;left:50%;transform:translateX(-50%);padding:10px 20px;border:1px solid #ffffff55;border-radius:30px;background:#17251ddd;color:white;font:13px Arial;letter-spacing:1px;z-index:5}
 #hint{position:fixed;top:18px;left:50%;transform:translateX(-50%);color:#fff9;font:11px Arial;letter-spacing:1.5px;pointer-events:none;transition:opacity 2s;text-shadow:0 1px 5px #000}
 #credit{position:fixed;bottom:18px;right:16px;color:#f8e4d5aa;font:italic 12px Georgia,serif;letter-spacing:1px;text-shadow:0 1px 5px #000;pointer-events:none;z-index:6}
 #startScreen{
@@ -41,12 +41,52 @@ canvas{display:block}
  transition:background .3s,transform .3s;
 }
 #startButton:active{transform:scale(.95);background:#55303b}
+
+/* MUSIC PLAYER */
+#musicPlayer{
+ position:fixed;bottom:15px;left:50%;
+ transform:translateX(-50%);
+ width:min(310px,calc(100% - 125px));
+ min-width:205px;
+ padding:10px 13px;
+ border:1px solid #ffffff30;
+ border-radius:15px;
+ background:#171923d9;
+ backdrop-filter:blur(10px);
+ -webkit-backdrop-filter:blur(10px);
+ color:#f8e4d5;
+ z-index:8;
+ opacity:0;visibility:hidden;
+ transition:opacity .8s,visibility .8s;
+}
+#musicPlayer.visible{opacity:1;visibility:visible}
+#playerTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#songInfo{min-width:0;flex:1}
+#playerLabel{font:9px Arial,sans-serif;letter-spacing:2px;color:#c9a9a2;margin-bottom:4px}
+#songTitle{font:italic 13px Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playerButtons{display:flex;align-items:center;gap:12px}
+.playerButton{
+ border:0;background:transparent;color:#f8e4d5;
+ font-size:18px;padding:3px;min-width:23px;
+ cursor:pointer;line-height:1;
+}
+#playPause{font-size:21px}
+#seekBar{
+ width:100%;height:4px;margin:11px 0 5px;
+ accent-color:#d99a82;cursor:pointer;
+}
+#timeRow{display:flex;justify-content:space-between;color:#c9b3ae;font:9px Arial,sans-serif}
 @keyframes headingIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:380px){
+ #musicPlayer{width:calc(100% - 115px);min-width:190px;padding:8px 10px}
+ #playerButtons{gap:8px}
+ #replay{bottom:100px}
+}
 </style>
 </head>
 <body>
 
-<audio id="backgroundMusic" src="rose.m4a" preload="auto" loop></audio>
+<audio id="backgroundMusic" preload="auto"></audio>
 
 <div id="startScreen">
  <div id="startTitle">A ROSE IN BLOOM</div>
@@ -60,8 +100,56 @@ canvas{display:block}
 <div id="hint">DRAG TO ROTATE · PINCH TO ZOOM</div>
 <button id="replay">Replay growth</button>
 
+<div id="musicPlayer">
+ <div id="playerTop">
+  <div id="songInfo">
+   <div id="playerLabel">NOW PLAYING</div>
+   <div id="songTitle">Loading...</div>
+  </div>
+  <div id="playerButtons">
+   <button class="playerButton" id="previousSong" aria-label="Previous song">|◀</button>
+   <button class="playerButton" id="playPause" aria-label="Play or pause">Ⅱ</button>
+   <button class="playerButton" id="nextSong" aria-label="Next song">▶|</button>
+  </div>
+ </div>
+ <input id="seekBar" type="range" min="0" max="1000" value="0">
+ <div id="timeRow">
+  <span id="currentTime">0:00</span>
+  <span id="duration">0:00</span>
+ </div>
+</div>
+
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+/* =====================================
+   Add new songs here.
+===================================== */
+
+const playlist=[
+ {title:"Rose",src:"rose.m4a"},
+ {title:"Lonely Rose",src:"lonely-rose.m4a"},
+ {title:"Sunset",src:"sunset.m4a"}
+];
+
+/* =====================================
+   Add or remove quotes here.
+===================================== */
+
+const quotes=[
+ "Even endings can be beautiful. Sunsets are proof.",
+ "Not everything that fades is lost.",
+ "Some goodbyes are simply beautiful beginnings in disguise.",
+ "Like a rose, even the quietest moments can bloom.",
+ "The sun never fears setting. It knows it will rise again.",
+ "Every falling petal once had its moment in the sun.",
+ "Even the darkest nights make room for morning.",
+ "Some things are beautiful because they don't last forever.",
+ "A beautiful ending is still a beautiful thing.",
+ "Perhaps letting go is another way of blooming.",
+ "The world keeps turning, and so do we.",
+ "Even after the last petal falls, the story remains."
+];
 
 const scene=new THREE.Scene();
 scene.fog=new THREE.FogExp2(0x69403c,.0045);
@@ -482,36 +570,34 @@ const particles=new THREE.Points(particleGeometry,particleMaterial);
 scene.add(particles);
 
 // QUOTES
-const quotes=[
- "Even endings can be beautiful. Sunsets are proof.",
- "Not everything that fades is lost.",
- "Some goodbyes are simply beautiful beginnings in disguise.",
- "Like a rose, even the quietest moments can bloom.",
- "The sun never fears setting. It knows it will rise again.",
- "Every falling petal once had its moment in the sun.",
- "Even the darkest nights make room for morning.",
- "Some things are beautiful because they don't last forever.",
- "A beautiful ending is still a beautiful thing.",
- "Perhaps letting go is another way of blooming.",
- "The world keeps turning, and so do we.",
- "Even after the last petal falls, the story remains."
-];
 const quoteElement=document.getElementById('quote');
 let currentQuote=-1;
 let quoteTimer=null;
+let quoteFadeTimer=null;
 
 function showQuote(){
+ if(quotes.length===0)return;
+
  let next;
- do{next=Math.floor(Math.random()*quotes.length)}while(next===currentQuote);
+ if(quotes.length===1)next=0;
+ else{
+  do{next=Math.floor(Math.random()*quotes.length)}
+  while(next===currentQuote);
+ }
  currentQuote=next;
  quoteElement.style.opacity=0;
- setTimeout(()=>{
+
+ clearTimeout(quoteFadeTimer);
+ clearTimeout(quoteTimer);
+
+ quoteFadeTimer=setTimeout(()=>{
   quoteElement.textContent=quotes[currentQuote];
   quoteElement.style.opacity=1;
  },1800);
+
  quoteTimer=setTimeout(()=>{
   quoteElement.style.opacity=0;
-  setTimeout(showQuote,1800);
+  quoteTimer=setTimeout(showQuote,1800);
  },6500+Math.random()*2500);
 }
 
@@ -575,13 +661,125 @@ function animate(now){
 }
 requestAnimationFrame(animate);
 
-// START BUTTON + MUSIC
+// MUSIC PLAYER
 const music=document.getElementById('backgroundMusic');
 const startScreen=document.getElementById('startScreen');
 const startButton=document.getElementById('startButton');
+const musicPlayer=document.getElementById('musicPlayer');
+const songTitle=document.getElementById('songTitle');
+const playPauseButton=document.getElementById('playPause');
+const seekBar=document.getElementById('seekBar');
+const currentTimeText=document.getElementById('currentTime');
+const durationText=document.getElementById('duration');
+
+let currentSong=0;
+let seeking=false;
 
 music.volume=.7;
 
+function formatTime(seconds){
+ if(!Number.isFinite(seconds))return "0:00";
+ const minutes=Math.floor(seconds/60);
+ const remaining=Math.floor(seconds%60);
+ return minutes+":"+String(remaining).padStart(2,'0');
+}
+
+function updatePlayButton(){
+ playPauseButton.textContent=music.paused?"▶":"Ⅱ";
+}
+
+function loadSong(index,autoplay=true){
+ if(playlist.length===0){
+  songTitle.textContent="No songs added";
+  return;
+ }
+
+ currentSong=(index+playlist.length)%playlist.length;
+ const song=playlist[currentSong];
+
+ music.pause();
+ music.src=song.src;
+ music.load();
+
+ songTitle.textContent=song.title;
+ seekBar.value=0;
+ currentTimeText.textContent="0:00";
+ durationText.textContent="0:00";
+ updatePlayButton();
+
+ if(autoplay){
+  music.play().then(updatePlayButton).catch(error=>{
+   console.warn("Song playback failed:",error);
+   updatePlayButton();
+  });
+ }
+}
+
+function nextSong(){
+ if(playlist.length===0)return;
+ loadSong(currentSong+1,true);
+}
+
+function previousSong(){
+ if(playlist.length===0)return;
+ if(music.currentTime>3){
+  music.currentTime=0;
+ }else{
+  loadSong(currentSong-1,true);
+ }
+}
+
+function togglePlayback(){
+ if(!music.src)return;
+
+ if(music.paused){
+  music.play().then(updatePlayButton).catch(error=>{
+   console.warn("Playback failed:",error);
+  });
+ }else{
+  music.pause();
+ }
+ updatePlayButton();
+}
+
+document.getElementById('nextSong').addEventListener('click',nextSong);
+document.getElementById('previousSong').addEventListener('click',previousSong);
+playPauseButton.addEventListener('click',togglePlayback);
+
+music.addEventListener('ended',()=>{
+ nextSong();
+});
+
+music.addEventListener('loadedmetadata',()=>{
+ durationText.textContent=formatTime(music.duration);
+});
+
+music.addEventListener('timeupdate',()=>{
+ if(!seeking&&Number.isFinite(music.duration)&&music.duration>0){
+  seekBar.value=(music.currentTime/music.duration)*1000;
+ }
+ currentTimeText.textContent=formatTime(music.currentTime);
+});
+
+music.addEventListener('play',updatePlayButton);
+music.addEventListener('pause',updatePlayButton);
+
+seekBar.addEventListener('input',()=>{
+ seeking=true;
+ if(Number.isFinite(music.duration)){
+  const time=(Number(seekBar.value)/1000)*music.duration;
+  currentTimeText.textContent=formatTime(time);
+ }
+});
+
+seekBar.addEventListener('change',()=>{
+ if(Number.isFinite(music.duration)){
+  music.currentTime=(Number(seekBar.value)/1000)*music.duration;
+ }
+ seeking=false;
+});
+
+// START BUTTON
 startButton.addEventListener('click',()=>{
  if(started)return;
 
@@ -589,11 +787,10 @@ startButton.addEventListener('click',()=>{
  start=performance.now();
  previous=start;
 
- music.play().catch(error=>{
-  console.warn('Music playback could not start:',error);
- });
-
  startScreen.classList.add('hidden');
+ musicPlayer.classList.add('visible');
+
+ loadSong(0,true);
 
  setTimeout(()=>{
   document.getElementById('hint').style.opacity=0;
@@ -602,6 +799,7 @@ startButton.addEventListener('click',()=>{
  setTimeout(showQuote,5000);
 });
 
+// REPLAY GROWTH WITHOUT RESTARTING MUSIC
 document.getElementById('replay').addEventListener('click',()=>{
  if(!started)return;
  start=performance.now();
