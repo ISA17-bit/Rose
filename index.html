@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,12 +9,6 @@
 <link rel="icon" href="./icon.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon.png">
 <title>A Rose in Bloom</title>
-<meta property="og:type" content="website">
-<meta property="og:title" content="A Rose in Bloom">
-<meta property="og:description" content="A peaceful little world where a rose blooms.">
-<meta property="og:image" content="https://isa17-bit.github.io/Rose/preview.png">
-<meta property="og:url" content="https://isa17-bit.github.io/Rose/">
-<meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#17121b;touch-action:none}
@@ -232,7 +225,7 @@ const quotes=[
 ];
 
 const scene=new THREE.Scene();
-scene.fog=new THREE.FogExp2(0x9a5a52,.007);
+scene.fog=new THREE.Fog(0x9a5a52,80,168);
 
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,220);
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -275,6 +268,7 @@ function terrainHeight(x,z){
  const r=Math.hypot(x,z);
  h*=THREE.MathUtils.smoothstep(r,16,55);
  h+=Math.exp(-r*r/30);
+ h+=THREE.MathUtils.smoothstep(r,85,150)*(4+1.8*Math.sin(Math.atan2(z,x)*5)+Math.sin(Math.atan2(z,x)*11));
 
  return Math.max(-.15,h);
 }
@@ -578,8 +572,8 @@ hazeCanvas.width=4;hazeCanvas.height=256;
 const hazeCtx=hazeCanvas.getContext('2d');
 const hazeGradient=hazeCtx.createLinearGradient(0,0,0,256);
 hazeGradient.addColorStop(0,'rgba(255,170,125,0)');
-hazeGradient.addColorStop(.35,'rgba(255,170,125,.08)');
-hazeGradient.addColorStop(.6,'rgba(255,180,135,.42)');
+hazeGradient.addColorStop(.35,'rgba(255,170,125,.06)');
+hazeGradient.addColorStop(.6,'rgba(255,180,135,.3)');
 hazeGradient.addColorStop(1,'rgba(160,90,90,0)');
 hazeCtx.fillStyle=hazeGradient;
 hazeCtx.fillRect(0,0,4,256);
@@ -594,7 +588,7 @@ haze.renderOrder=-8;
 scene.add(haze);
 
 // LANDSCAPE
-const terrainGeometry=new THREE.PlaneGeometry(150,150,240,240);
+const terrainGeometry=new THREE.PlaneGeometry(360,360,320,320);
 terrainGeometry.rotateX(-Math.PI/2);
 const terrainPositions=terrainGeometry.attributes.position;
 const terrainColors=[];
@@ -603,8 +597,12 @@ const lowColor=new THREE.Color(0x405b32);
 const highColor=new THREE.Color(0x667044);
 
 for(let i=0;i<terrainPositions.count;i++){
- const x=terrainPositions.getX(i);
- const z=terrainPositions.getZ(i);
+ let x=terrainPositions.getX(i);
+ let z=terrainPositions.getZ(i);
+ const rim=Math.min(1,170/Math.hypot(x,z));
+ x*=rim;z*=rim;
+ terrainPositions.setX(i,x);
+ terrainPositions.setZ(i,z);
  const h=terrainHeight(x,z);
  terrainPositions.setY(i,h);
 
@@ -936,7 +934,7 @@ function createPetal({
   clearcoat:.035,
   clearcoatRoughness:.8,
   sheen:.3,
-  sheenColor:new THREE.Color(0x9c3045),
+  sheenColor:new THREE.Color(0x5e0c1c),
   side:THREE.DoubleSide
  });
 
@@ -1025,11 +1023,11 @@ for(let i=0;i<5;i++){
 // PETALS
 const petals=[];
 const layers=[
- {count:5,length:.62,arc:1.0,radius:.24,lean:.24,curl:.11,color:0x850a22},
- {count:5,length:.63,arc:1.05,radius:.19,lean:.13,curl:.07,color:0x7d061e},
- {count:5,length:.60,arc:1.15,radius:.135,lean:.05,curl:.035,color:0x74021a},
- {count:4,length:.55,arc:1.3,radius:.085,lean:.01,curl:.012,color:0x680016},
- {count:3,length:.48,arc:1.7,radius:.048,lean:0,curl:0,color:0x5c0012}
+ {count:5,length:.62,arc:1.0,radius:.24,lean:.24,curl:.11,color:0x5c0312},
+ {count:5,length:.63,arc:1.05,radius:.19,lean:.13,curl:.07,color:0x54020f},
+ {count:5,length:.60,arc:1.15,radius:.135,lean:.05,curl:.035,color:0x4b010d},
+ {count:4,length:.55,arc:1.3,radius:.085,lean:.01,curl:.012,color:0x42000b},
+ {count:3,length:.48,arc:1.7,radius:.048,lean:0,curl:0,color:0x3a0009}
 ];
 
 let petalNumber=0;
@@ -1061,29 +1059,6 @@ const centre=new THREE.Mesh(
 );
 centre.scale.set(.35,.6,.35);
 centreGroup.add(centre);
-
-// PARTICLES
-const particleCount=180;
-const particlePositions=new Float32Array(particleCount*3);
-const particleSpeeds=[];
-
-for(let i=0;i<particleCount;i++){
- particlePositions[i*3]=(Math.random()-.5)*12;
- particlePositions[i*3+1]=Math.random()*10;
- particlePositions[i*3+2]=(Math.random()-.5)*7;
- particleSpeeds.push(.25+Math.random()*.65);
-}
-
-const particleGeometry=new THREE.BufferGeometry();
-particleGeometry.setAttribute('position',new THREE.BufferAttribute(particlePositions,3));
-
-const particleMaterial=new THREE.PointsMaterial({
- color:0xffc58e,size:.055,transparent:true,opacity:.75,
- depthWrite:false,blending:THREE.AdditiveBlending
-});
-
-const particles=new THREE.Points(particleGeometry,particleMaterial);
-scene.add(particles);
 
 // QUOTES
 const quoteElement=document.getElementById('quote');
@@ -1124,14 +1099,22 @@ glare.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;mix-bl
 document.body.appendChild(glare);
 const sunOnScreen=new THREE.Vector3();
 
+// haze thickens only as you look toward the sun
+function setHaze(amount){
+ scene.fog.near=80-55*amount;
+ haze.material.opacity=.18+.82*amount;
+}
+
 function updateGlare(){
  camera.updateMatrixWorld();
  sunOnScreen.copy(sun.position).applyMatrix4(camera.matrixWorldInverse);
- if(sunOnScreen.z>=0){glare.style.opacity=0;return;}
+ if(sunOnScreen.z>=0){glare.style.opacity=0;setHaze(0);return;}
  sunOnScreen.applyMatrix4(camera.projectionMatrix);
  const {x,y}=sunOnScreen;
  const strength=THREE.MathUtils.clamp((1.7-Math.hypot(x,y))/1.4,0,1);
- glare.style.opacity=strength*strength*(3-2*strength)*THREE.MathUtils.smoothstep(sun.position.y/94,-.03,.22);
+ const facing=strength*strength*(3-2*strength)*THREE.MathUtils.smoothstep(sun.position.y/94,-.03,.22);
+ glare.style.opacity=facing;
+ setHaze(facing);
  const px=(x+1)*50,py=(1-y)*50;
  glare.style.background=
   `radial-gradient(circle at ${px}% ${py}%,rgba(255,248,225,.85) 0,rgba(255,205,140,.45) 12%,rgba(255,150,100,.18) 35%,rgba(255,140,90,.06) 70%,transparent 100%)`;
@@ -1202,9 +1185,9 @@ starGeometry.setAttribute('position',new THREE.Float32BufferAttribute(starPositi
 const stars=new THREE.Points(starGeometry,new THREE.PointsMaterial({color:0xdfe8ff,size:1.6,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false}));
 scene.add(stars);
 
-const nightSky=['#0d1636','#152247','#1f315c','#2c4270','#405784','#546a92'];
+const nightSky=['#000002','#010207','#03050e','#060a17','#0a1022','#0f172e'];
 const duskSky=['#17152d','#40304e','#894653','#d16b57','#f5a46c','#ffdaa0'];
-const daySky=['#3f77bd','#5b91cf','#7eabdc','#a2c4e6','#c4daee','#e4eef2'];
+const daySky=['#5896dd','#76ade9','#98c5f2','#bbdaf8','#daecfc','#f4fbff'];
 const skyStops=[0,.25,.48,.68,.83,1];
 let toNight=0,toDay=0;
 const mixed=(night,dusk,day)=>new THREE.Color(night).lerp(new THREE.Color(dusk),toNight).lerp(new THREE.Color(day),toDay);
@@ -1245,14 +1228,15 @@ function updateDay(seconds){
  const sunUp=height>0;
  place(key,sunUp?azimuth:azimuth+Math.PI,Math.max(.23,Math.abs(sunUp?height:moonHeight)),95);
  key.color.copy(mixed(0xaac4ff,0xffc18e,0xfff1dd));
- key.intensity=amount(1.4,2.2,2.6)*THREE.MathUtils.clamp(Math.abs(height)/.08,.15,1);
+ key.intensity=amount(2.4,2.3,3.2)*THREE.MathUtils.clamp(Math.abs(height)/.08,.15,1);
  hemi.color.copy(mixed(0x93ace6,0xffd8bd,0xcfe4ff));
- hemi.groundColor.copy(mixed(0x223044,0x172019,0x35442a));
- hemi.intensity=amount(1.25,1.45,1.6);
+ hemi.groundColor.copy(mixed(0x3a4e6e,0x172019,0x52663f));
+ hemi.intensity=amount(2.3,1.5,2.2);
+ renderer.toneMappingExposure=amount(1.35,1.14,1.3);
  sunsetLight.position.copy(sun.position);
  sunsetLight.intensity=25*toNight*(1-toDay);
- scene.fog.color.copy(mixed(0x27395f,0x9a5a52,0xa9bfd0));
- haze.material.color.copy(mixed(0x34508c,0xffffff,0xc4e0ff));
+ scene.fog.color.copy(mixed(0x121a30,0x9a5a52,0xbdd4e6));
+ haze.material.color.copy(mixed(0x0e1730,0xffffff,0xc4e0ff));
 
  const cloudColor=mixed(0x56679a,0xe6aa98,0xffffff);
  for(const cloud of clouds)for(const p of cloud.puffs)p.sprite.material.color.copy(cloudColor);
@@ -1263,6 +1247,99 @@ function updateDay(seconds){
   ctx.fillStyle=g;
   ctx.fillRect(0,0,4,512);
   skyTexture.needsUpdate=true;
+ }
+}
+
+// FALLING PETALS: one drops now and then and rests on the grass
+const looseGeometry=new THREE.PlaneGeometry(.26,.3,8,8);
+const loose=looseGeometry.attributes.position;
+for(let k=0;k<loose.count;k++){
+ const x=loose.getX(k),y=loose.getY(k),h=y/.3+.5;
+ const wide=.2+.8*Math.pow(Math.sin(Math.PI*(.08+h*.77)),.7);
+ loose.setXYZ(k,x*wide,y-Math.pow(x/.13,2)*.035*h,Math.pow(x/.13,2)*.05+h*h*.04);
+}
+looseGeometry.computeVertexNormals();
+const fallen=Array.from({length:8},()=>{
+ const mesh=new THREE.Mesh(looseGeometry,new THREE.MeshStandardMaterial({color:0x540210,roughness:.7,side:THREE.DoubleSide,transparent:true}));
+ mesh.visible=false;
+ scene.add(mesh);
+ return {mesh};
+});
+let petalWait=4,fallOrder=0;
+
+// SHOOTING STAR: rare, only at night
+const meteorGeometry=new THREE.BufferGeometry();
+meteorGeometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3));
+meteorGeometry.setAttribute('color',new THREE.Float32BufferAttribute([0,0,0,1,1,1],3));
+const meteor=new THREE.Line(meteorGeometry,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));
+meteor.visible=false;
+meteor.frustumCulled=false;
+scene.add(meteor);
+const meteorFrom=new THREE.Vector3(),meteorPath=new THREE.Vector3(),view=new THREE.Vector3();
+let meteorWait=8,meteorAge=1;
+
+const flatTurn=new THREE.Quaternion(),flatEuler=new THREE.Euler();
+
+function updateExtras(t,dt){
+ if(t<16){ // wait for full bloom (also resets on replay)
+  for(const p of fallen)p.mesh.visible=false;
+  petalWait=4;
+ }else if((petalWait-=dt)<0){
+  petalWait=30+Math.random()*30;
+  const p=fallen.find(f=>!f.mesh.visible)||fallen.reduce((a,b)=>a.order<b.order?a:b);
+  p.order=fallOrder++;
+  p.fading=0;
+  p.mesh.material.opacity=1;
+  p.angle=Math.random()*Math.PI*2;
+  p.reach=.6+Math.random()*1.4;
+  p.age=0;
+  p.phase=Math.random()*6;
+  p.mesh.visible=true;
+ }
+ for(const p of fallen){
+  if(!p.mesh.visible)continue;
+  p.age+=dt;
+  const fall=Math.min(p.age/6,1);
+  const r=.3+p.reach*fall,sway=Math.sin(p.age*2.3+p.phase)*.22*(1-fall);
+  const x=Math.cos(p.angle)*r+sway,z=Math.sin(p.angle)*r-sway*.6;
+  const from=plantGroup.position.y+3.75,to=terrainHeight(x,z)+.035;
+  // slows down near the grass, then settles flat over a few seconds
+  const settle=smooth((p.age-4.5)/4);
+  const drop=1-Math.pow(1-fall,2);
+  const y=THREE.MathUtils.lerp(from,to,THREE.MathUtils.lerp(fall*fall,drop,fall))+.12*smooth(fall)*(1-settle);
+  p.mesh.position.set(x,y,z);
+  const spin=p.age<4.5?p.age:4.5+2*(1-Math.exp(-(p.age-4.5)/2)); // tumbling winds down
+  p.mesh.rotation.set(Math.sin(spin*2.3+p.phase),spin*1.3+p.phase,Math.cos(spin*1.7)*.8);
+  flatTurn.setFromEuler(flatEuler.set(-1.45,0,p.phase));
+  p.mesh.quaternion.slerp(flatTurn,settle);
+  if(p.fading>0){ // fade out over 5 seconds, then free the slot
+   p.fading+=dt;
+   p.mesh.material.opacity=THREE.MathUtils.clamp(1-p.fading/5,0,1);
+   if(p.fading>=5)p.mesh.visible=false;
+  }
+ }
+
+ // once 7 petals are resting on the ground, the oldest one starts to fade
+ const resting=fallen.filter(p=>p.mesh.visible&&p.age>=8.5&&!p.fading);
+ if(resting.length>=7)resting.reduce((a,b)=>a.order<b.order?a:b).fading=.001;
+
+ if(stars.material.opacity>.5&&meteorAge>=1&&(meteorWait-=dt)<0){
+  meteorWait=20+Math.random()*30;
+  meteorAge=0;
+  camera.getWorldDirection(view); // streak somewhere ahead of the view
+  const a=Math.atan2(view.x,view.z)+(Math.random()-.5)*.8,h=.3+Math.random()*.3;
+  meteorFrom.set(Math.sin(a)*Math.cos(h),Math.sin(h),Math.cos(a)*Math.cos(h)).multiplyScalar(100);
+  const side=Math.random()<.5?-1:1;
+  meteorPath.set(Math.cos(a)*side*34,-13,-Math.sin(a)*side*34);
+ }
+ if(meteorAge<1)meteorAge+=dt/1.1;
+ meteor.visible=meteorAge<1;
+ if(meteor.visible){
+  const p=meteorGeometry.attributes.position,tail=Math.max(0,meteorAge-.3);
+  p.setXYZ(0,meteorFrom.x+meteorPath.x*tail,meteorFrom.y+meteorPath.y*tail,meteorFrom.z+meteorPath.z*tail);
+  p.setXYZ(1,meteorFrom.x+meteorPath.x*meteorAge,meteorFrom.y+meteorPath.y*meteorAge,meteorFrom.z+meteorPath.z*meteorAge);
+  p.needsUpdate=true;
+  meteor.material.opacity=Math.sin(Math.PI*meteorAge);
  }
 }
 
@@ -1366,22 +1443,9 @@ function animate(now){
   flower.rotation.z=-2*bendX*tipFactor/3.45;
   flower.rotation.x=2*bendZ*tipFactor/3.45;
 
-  // PARTICLES
-  const pos=particleGeometry.attributes.position;
-  for(let i=0;i<particleCount;i++){
-   const k=i*3;
-   pos.array[k+1]-=particleSpeeds[i]*dt;
-   pos.array[k]+=Math.sin(t*.7+i)*.0015;
-
-   if(pos.array[k+1]<-.5){
-    pos.array[k+1]=9+Math.random()*2;
-    pos.array[k]=(Math.random()-.5)*12;
-    pos.array[k+2]=(Math.random()-.5)*7;
-   }
-  }
-  pos.needsUpdate=true;
-
   // SUNLIGHT ANIMATION
+
+  updateExtras(t,dt);
 
   // CLOUDS DRIFT AND CHANGE SHAPE
   moveClouds(dt,now/1000);
