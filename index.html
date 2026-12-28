@@ -10,6 +10,12 @@
 <link rel="icon" href="./icon.png" type="image/png">
 <link rel="apple-touch-icon" href="./icon.png">
 <title>A Rose in Bloom</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="A Rose in Bloom">
+<meta property="og:description" content="A peaceful little world where a rose blooms.">
+<meta property="og:image" content="https://isa17-bit.github.io/Rose/preview.jpg">
+<meta property="og:url" content="https://isa17-bit.github.io/Rose/">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}
 body{margin:0;overflow:hidden;background:#17121b;touch-action:none}
@@ -19,7 +25,7 @@ canvas{display:block}
 #quote{position:fixed;bottom:25%;left:50%;transform:translateX(-50%);width:min(85%,600px);text-align:center;color:#f8e4d5;font:italic clamp(16px,3vw,23px) Georgia,serif;line-height:1.6;letter-spacing:.5px;opacity:0;transition:opacity 1.8s ease;text-shadow:0 2px 15px #000,0 0 20px #b77b61;pointer-events:none}
 #replay{position:fixed;bottom:105px;left:50%;transform:translateX(-50%);padding:10px 20px;border:1px solid #ffffff55;border-radius:30px;background:#17251ddd;color:white;font:13px Arial;letter-spacing:1px;z-index:5}
 #hint{position:fixed;top:18px;left:50%;transform:translateX(-50%);color:#fff9;font:11px Arial;letter-spacing:1.5px;pointer-events:none;transition:opacity 2s;text-shadow:0 1px 5px #000}
-#credit{position:fixed;top:15px;right:15px;bottom:auto;left:auto;z-index:20;color:#f2cdb6;font-size:12px;font-family:inherit;opacity:.8;pointer-events:none;text-align:right}
+#credit{position:fixed;top:12px;right:15px;bottom:auto;left:auto;z-index:20;color:#f2cdb6;font-size:12px;font-family:inherit;opacity:.8;pointer-events:none;text-align:right}
 #startScreen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(180deg,#17152deF,#40304eee,#894653ee);transition:opacity 1.5s ease,visibility 1.5s ease}
 #startScreen.hidden{opacity:0;visibility:hidden;pointer-events:none}
 #startTitle{color:#f8e8dc;font:clamp(27px,6vw,44px) Georgia,serif;letter-spacing:6px;text-align:center;text-shadow:0 2px 20px #000;margin-bottom:14px}
@@ -43,6 +49,12 @@ canvas{display:block}
  #playerButtons{gap:8px}
  #replay{bottom:100px}
 }
+#hideUI{transform:scale(.98);transform-origin:top right;position:fixed;top:28px;right:15px;z-index:6;padding:7px 14px;border:1px solid #ffffff55;border-radius:30px;background:#17251ddd;color:#fff;font:12px Arial,sans-serif;cursor:pointer}
+#heading,#credit,#replay,#clock,#hideUI{transition:opacity 1s,visibility 1s}
+body.clean :is(#heading,#quote,#credit,#hint,#replay,#musicPlayer,#clock,#hideUI){opacity:0!important;visibility:hidden!important}
+#uiTip{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);z-index:6;white-space:nowrap;color:#fff;font:13px Arial,sans-serif;letter-spacing:1px;text-shadow:0 1px 6px #000;opacity:0;pointer-events:none}
+#uiTip.show{animation:tipFade 3s ease forwards}
+@keyframes tipFade{0%,100%{opacity:0}17%,83%{opacity:.9}}
 </style>
 </head>
 <body>
@@ -57,6 +69,8 @@ canvas{display:block}
 
 <div id="heading">A ROSE IN BLOOM<span id="subtitle">Beauty takes time.</span></div>
 <div id="quote"></div>
+<button id="hideUI">Hide UI</button>
+<div id="uiTip">Tap anywhere to bring back the UI</div>
 <div id="clock" style="position:fixed;top:38px;left:15px;z-index:6;color:#f8e4d5;font:16px Georgia,serif;text-shadow:0 1px 5px #000;pointer-events:none"></div>
 <div id="credit">made by isa_17</div>
 <div id="hint">DRAG TO ROTATE · PINCH TO ZOOM</div>
@@ -227,7 +241,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.0;
+renderer.toneMappingExposure=1.12;
 document.body.appendChild(renderer.domElement);
 
 // TERRAIN HEIGHT
@@ -460,100 +474,103 @@ outerHalo.position.copy(sun.position);
 outerHalo.scale.set(23,23,1);
 scene.add(outerHalo);
 
-// PROCEDURAL CLOUD TEXTURE
-function createCloudTexture(seed=1){
+// CLOUDS: clusters of soft puffs, lit from above (cheap fake volume)
+function puffTexture(){
  const canvas=document.createElement('canvas');
- canvas.width=512;
- canvas.height=256;
+ canvas.width=canvas.height=128;
  const c=canvas.getContext('2d');
-
- let randomSeed=seed;
- function random(){
-  randomSeed=(randomSeed*16807)%2147483647;
-  return (randomSeed-1)/2147483646;
+ for(let i=0;i<28;i++){
+  const a=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*36;
+  const x=64+Math.cos(a)*d,y=64+Math.sin(a)*d*.8,r=12+Math.random()*16;
+  const light=Math.round(255-Math.max(0,y-42)*1.5);
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,`rgba(${light},${light},${light},.34)`);
+  g.addColorStop(1,`rgba(${light},${light},${light},0)`);
+  c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
  }
-
- const base=c.createRadialGradient(256,145,12,256,145,230);
- base.addColorStop(0,'rgba(255,255,255,.32)');
- base.addColorStop(.45,'rgba(255,255,255,.2)');
- base.addColorStop(1,'rgba(255,255,255,0)');
- c.fillStyle=base;
- c.fillRect(0,0,512,256);
-
- for(let i=0;i<24;i++){
-  const x=45+random()*422;
-  const y=65+random()*112;
-  const rx=24+random()*65;
-  const ry=15+random()*35;
-
-  c.save();
-  c.translate(x,y);
-  c.scale(1,ry/rx);
-
-  const puff=c.createRadialGradient(0,0,rx*.08,0,0,rx);
-  puff.addColorStop(0,'rgba(255,255,255,.42)');
-  puff.addColorStop(.42,'rgba(255,255,255,.27)');
-  puff.addColorStop(.76,'rgba(255,255,255,.10)');
-  puff.addColorStop(1,'rgba(255,255,255,0)');
-
-  c.fillStyle=puff;
-  c.beginPath();
-  c.arc(0,0,rx,0,Math.PI*2);
-  c.fill();
-  c.restore();
- }
-
- const underside=c.createLinearGradient(0,115,0,230);
- underside.addColorStop(0,'rgba(255,190,145,0)');
- underside.addColorStop(.55,'rgba(255,165,130,.10)');
- underside.addColorStop(1,'rgba(105,54,69,.08)');
- c.fillStyle=underside;
- c.fillRect(0,100,512,156);
-
  const texture=new THREE.CanvasTexture(canvas);
  texture.colorSpace=THREE.SRGBColorSpace;
- texture.minFilter=THREE.LinearMipmapLinearFilter;
- texture.magFilter=THREE.LinearFilter;
  return texture;
 }
+const puffTextures=[puffTexture(),puffTexture(),puffTexture(),puffTexture()];
+const between=(a,b)=>a+Math.random()*(b-a);
+const clouds=[];
 
-// LAYERED CLOUD FORMATIONS
-const cloudLayers=[];
-
-function addCloud(x,y,z,width,height,opacity,tint,seed){
- const material=new THREE.SpriteMaterial({
-  map:createCloudTexture(seed),
-  color:tint,
-  transparent:true,
-  opacity,
-  depthWrite:false,
-  fog:false
- });
-
- const cloud=new THREE.Sprite(material);
- cloud.position.set(x,y,z);
- cloud.scale.set(width,height,1);
- cloud.renderOrder=-2;
- scene.add(cloud);
-
- cloudLayers.push({
-  sprite:cloud,
-  originalX:x,
-  speed:.012+seed*.0007,
-  phase:seed*.8
- });
+function shapeCloud(cloud){
+ const width=between(9,22),tall=between(2,5);
+ cloud.y=between(20,42);
+ cloud.speed=between(.35,1.1);
+ cloud.side=between(-.18,.18);
+ for(const puff of cloud.puffs){
+  const along=between(-1,1),bulge=1-along*along*.7;
+  puff.x=along*width*.6;
+  puff.y=between(-.3,1)*tall*bulge;
+  puff.z=between(-4,4)*bulge;
+  puff.size=between(5,9)*(.5+bulge*.7);
+  puff.phase=between(0,6.28);
+  puff.rate=between(.04,.12);
+  puff.sprite.material.map=puffTextures[Math.floor(Math.random()*4)];
+  puff.sprite.material.rotation=between(-.4,.4);
+ }
 }
 
-addCloud(-38,9,55,28,12,.36,0xb98b83,2);
-addCloud(-66,10,68,32,13,.32,0xd09a83,4);
-addCloud(-12,12,72,27,11,.27,0xb98782,6);
+function moveClouds(dt,time){
+ for(const cloud of clouds){
+  if(cloud.low){
+   cloud.angle+=cloud.speed*dt;
+   const cos=Math.cos(cloud.angle),sin=Math.sin(cloud.angle);
+   for(const p of cloud.puffs){
+    const wave=Math.sin(time*p.rate+p.phase),along=p.x*1.2+wave*1.5;
+    p.sprite.position.set(cos*cloud.far-sin*along,cloud.y+p.y*.4,sin*cloud.far+cos*along);
+    p.sprite.scale.set(p.size*(2+.3*wave),p.size*.6,1);
+    p.sprite.material.opacity=.55;
+   }
+   continue;
+  }
+  cloud.x+=cloud.speed*dt;
+  cloud.z+=cloud.side*dt;
+  if(cloud.x>85||Math.abs(cloud.z)>85){
+   shapeCloud(cloud); // comes back with a new shape
+   cloud.x=-85;
+   cloud.z=between(-70,70);
+  }
+  const fade=THREE.MathUtils.clamp((85-Math.abs(cloud.x))/25,0,1);
+  for(const p of cloud.puffs){
+   const wave=Math.sin(time*p.rate+p.phase);
+   const size=p.size*(1+.22*wave);
+   p.sprite.position.set(cloud.x+p.x+wave*1.6,cloud.y+p.y+wave*.4,cloud.z+p.z);
+   p.sprite.scale.set(size*1.35,size*.85,1);
+   p.sprite.material.opacity=.7*fade;
+  }
+ }
+}
 
-addCloud(-48,8,48,22,9,.31,0xf0b08c,8);
-addCloud(-75,8,50,25,10,.28,0xc58d83,10);
-addCloud(-25,10,55,24,10,.25,0xe2a187,12);
-
-addCloud(-58,17,70,24,8,.20,0xa88a9a,14);
-addCloud(-24,17,85,27,9,.18,0xc59a9a,16);
+for(let n=0;n<11;n++){
+ const cloud={x:-75+n*15+between(-6,6),z:between(-70,70),puffs:[]};
+ for(let i=0;i<9;i++){
+  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false,fog:false}));
+  sprite.renderOrder=2;
+  scene.add(sprite);
+  cloud.puffs.push({sprite});
+ }
+ shapeCloud(cloud);
+ clouds.push(cloud);
+}
+// low, flat clouds circling slowly just above the horizon
+for(let n=0;n<12;n++){
+ const cloud={low:true,angle:n/12*Math.PI*2+between(-.2,.2),far:between(86,98),puffs:[]};
+ for(let i=0;i<5;i++){
+  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthWrite:false,fog:false}));
+  sprite.renderOrder=2;
+  scene.add(sprite);
+  cloud.puffs.push({sprite});
+ }
+ shapeCloud(cloud);
+ cloud.y=between(6,14);
+ cloud.speed=between(.002,.006);
+ clouds.push(cloud);
+}
+moveClouds(0,0);
 
 // ATMOSPHERE: warm haze along the horizon
 const hazeCanvas=document.createElement('canvas');
@@ -615,6 +632,7 @@ scene.add(terrain);
 
 // GRASS AND WIND
 const windUniform={value:0};
+const growUniform={value:1};
 
 const grassGeometry=new THREE.BufferGeometry();
 const blade=[];
@@ -625,19 +643,27 @@ for(let i=0;i<4;i++){
  if(i<3)blade.push(...edge(a,-1),...edge(b,1),...edge(b,-1));
 }
 grassGeometry.setAttribute('position',new THREE.Float32BufferAttribute(blade,3));
+const bladeColors=[];
+for(let i=1;i<blade.length;i+=3){
+ const h=blade[i];
+ bladeColors.push(.4+h*1.1,.45+h*1.05,.4+h*.7);
+}
+grassGeometry.setAttribute('color',new THREE.Float32BufferAttribute(bladeColors,3));
 grassGeometry.computeVertexNormals();
 
 const grassMaterial=new THREE.MeshStandardMaterial({
- color:0xffffff,side:THREE.DoubleSide,roughness:1
+ color:0xffffff,side:THREE.DoubleSide,roughness:.95,vertexColors:true
 });
 
 grassMaterial.onBeforeCompile=shader=>{
  shader.uniforms.uWindTime=windUniform;
+ shader.uniforms.uGrow=growUniform;
 
  shader.vertexShader=shader.vertexShader.replace(
   '#include <common>',
   `#include <common>
-   uniform float uWindTime;`
+   uniform float uWindTime;
+   uniform float uGrow;`
  );
 
  shader.vertexShader=shader.vertexShader.replace(
@@ -647,38 +673,40 @@ grassMaterial.onBeforeCompile=shader=>{
    instanceMatrix[3].x*.13+
    instanceMatrix[3].z*.11;
    transformed.x+=(sin(windPhase)*.10+
-   sin(windPhase*.57)*.035)*position.y;`
+   sin(windPhase*.57)*.035)*position.y;
+   transformed*=clamp(uGrow*2.-length(instanceMatrix[3].xz)/68.,0.,1.);`
  );
 };
 
 grassMaterial.customProgramCacheKey=()=> 'rose-grass-wind-v1';
 
-const grassCount=12000;
+const grassCount=34000;
 const grass=new THREE.InstancedMesh(grassGeometry,grassMaterial,grassCount);
 grass.frustumCulled=false;
 const dummy=new THREE.Object3D();
 let placed=0;
 
+let tuft;
 while(placed<grassCount){
- const angle=Math.random()*Math.PI*2;
- const radius=Math.sqrt(Math.random())*68;
- const x=Math.cos(angle)*radius;
- const z=Math.sin(angle)*radius;
- if(Math.hypot(x,z)<.24)continue;
+ if(placed%8===0){
+  const angle=Math.random()*Math.PI*2;
+  const radius=Math.pow(Math.random(),.62)*68;
+  tuft={x:Math.cos(angle)*radius,z:Math.sin(angle)*radius,
+   height:.35+Math.random()*Math.random()*1.3,dry:Math.pow(Math.random(),4)};
+ }
+ const turn=Math.random()*Math.PI*2,out=Math.random()*.28;
+ let x=tuft.x+Math.cos(turn)*out,z=tuft.z+Math.sin(turn)*out;
+ if(Math.hypot(x,z)<.24)x+=.5;
 
- dummy.position.set(x,terrainHeight(x,z),z);
- dummy.rotation.set((Math.random()-.5)*.28,Math.random()*Math.PI,(Math.random()-.5)*.48);
-
- const scaleY=.45+Math.random()*1.45;
- const scaleX=.65+Math.random()*.65;
- dummy.scale.set(scaleX,scaleY,scaleX);
-
+ dummy.position.set(x,terrainHeight(x,z)-.02,z);
+ dummy.rotation.set((Math.random()-.5)*.5,Math.random()*Math.PI*2,(Math.random()-.5)*.6);
+ const width=.4+Math.random()*.55;
+ dummy.scale.set(width,tuft.height*(.6+Math.random()*.7),width+.3);
  dummy.updateMatrix();
  grass.setMatrixAt(placed,dummy.matrix);
 
- const shade=.72+Math.random()*.48;
- const dry=Math.pow(Math.random(),4);
- grass.setColorAt(placed,new THREE.Color((.09+.2*dry)*shade,(.2+.08*dry)*shade,.06*shade));
+ const shade=.75+Math.random()*.45;
+ grass.setColorAt(placed,new THREE.Color((.09+.2*tuft.dry)*shade,(.21+.08*tuft.dry)*shade,.06*shade));
  placed++;
 }
 scene.add(grass);
@@ -698,11 +726,26 @@ const stemCurve=new THREE.CatmullRomCurve3([
 ]);
 
 const stemGeometry=new THREE.TubeGeometry(stemCurve,48,.045,10,false);
+const stemColors=[];
+for(let ring=0;ring<=48;ring++){
+ const u=ring/48,centre=stemCurve.getPointAt(u);
+ const joint=[.75,1.45,2.45].reduce((sum,y)=>sum+Math.exp(-Math.pow((centre.y-y)/.07,2)),0);
+ for(let side=0;side<=10;side++){
+  const i=ring*11+side,p=stemGeometry.attributes.position;
+  const ridge=Math.cos(side*Math.PI);
+  const size=(1.35-.45*u)*(1+.06*ridge+.3*joint);
+  p.setXYZ(i,centre.x+(p.getX(i)-centre.x)*size,centre.y+(p.getY(i)-centre.y)*size,centre.z+(p.getZ(i)-centre.z)*size);
+  const red=THREE.MathUtils.clamp(.3+.3*Math.sin(u*17+(side%10)*1.3)+joint*.35-u*.2,0,1);
+  const c=new THREE.Color(0x35602c).lerp(new THREE.Color(0x5b3a2a),red*.7).multiplyScalar(1+.12*ridge);
+  stemColors.push(c.r,c.g,c.b);
+ }
+}
+stemGeometry.setAttribute('color',new THREE.Float32BufferAttribute(stemColors,3));
 const stemBasePositions=stemGeometry.attributes.position.array.slice();
 
 const stem=new THREE.Mesh(
  stemGeometry,
- new THREE.MeshStandardMaterial({color:0x28552c,roughness:.9})
+ new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72})
 );
 stem.castShadow=true;
 plantGroup.add(stem);
@@ -712,13 +755,34 @@ const flower=new THREE.Group();
 flower.position.set(0,3.45,0);
 plantGroup.add(flower);
 
-const hip=new THREE.Mesh(
- new THREE.SphereGeometry(.09,20,16),
- new THREE.MeshStandardMaterial({color:0x2c5a2b,roughness:.85})
-);
-hip.scale.set(1,1.15,1);
-hip.position.y=-.04;
+// rose hip: flows out of the stem, swells, then tucks in under the petals
+const hipCurve=new THREE.SplineCurve([
+ [.036,-.23],[.043,-.18],[.062,-.135],[.081,-.088],[.08,-.05],[.066,-.018],[.042,.012],[.001,.026]
+].map(([r,y])=>new THREE.Vector2(r,y)));
+const hipGeometry=new THREE.LatheGeometry(hipCurve.getPoints(32),40);
+const hipPositions=hipGeometry.attributes.position,hipColors=[];
+for(let k=0;k<hipPositions.count;k++){
+ const x=hipPositions.getX(k),y=hipPositions.getY(k),z=hipPositions.getZ(k);
+ const turn=Math.atan2(x,z),swell=THREE.MathUtils.clamp((y+.2)/.1,0,1);
+ const rib=Math.cos(turn*5);
+ const size=1+.055*rib*swell;
+ hipPositions.setXYZ(k,x*size,y,z*size);
+ const c=new THREE.Color(0x35602c).lerp(new THREE.Color(0x527535),swell)
+  .multiplyScalar(1+.1*rib*swell+.05*Math.sin(turn*23+y*140));
+ hipColors.push(c.r,c.g,c.b);
+}
+const stemTop=stemCurve.getPoint(1),stemSamples=stemCurve.getPoints(400);
+for(let k=0;k<hipPositions.count;k++){
+ const height=stemTop.y+Math.min(0,hipPositions.getY(k));
+ const on=stemSamples.reduce((a,b)=>Math.abs(b.y-height)<Math.abs(a.y-height)?b:a);
+ hipPositions.setX(k,hipPositions.getX(k)+on.x-stemTop.x);
+ hipPositions.setZ(k,hipPositions.getZ(k)+on.z-stemTop.z);
+}
+hipGeometry.setAttribute('color',new THREE.Float32BufferAttribute(hipColors,3));
+hipGeometry.computeVertexNormals();
+const hip=new THREE.Mesh(hipGeometry,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75}));
 hip.castShadow=true;
+hip.receiveShadow=true;
 flower.add(hip);
 
 // LEAVES
@@ -728,7 +792,11 @@ function createLeaf(side,y,length,width){
  const group=new THREE.Group();
  group.position.set(0,y,0);
  group.rotation.order='YXZ';
- group.rotation.set(-1.22,-side*Math.PI/2+.3,0);
+ // each leaf turns about 137 degrees from the last, with its own tilt and roll
+ const n=leaves.length;
+ group.userData.tilt=[-1.34,-1.12,-.92][n%3];
+ group.userData.roll=[.14,-.2,.08][n%3];
+ group.rotation.set(group.userData.tilt,.9+n*2.4-(n===2?THREE.MathUtils.degToRad(12):0),group.userData.roll);
 
  const rows=42,cols=10;
  const positions=new Float32Array((rows+1)*(cols+1)*3);
@@ -796,21 +864,28 @@ function createLeaf(side,y,length,width){
 
 createLeaf(1,.75,.65,.19);
 createLeaf(-1,1.45,.72,.21);
-createLeaf(1,2.2,.58,.17);
+createLeaf(1,2.45,.58,.17);
 
 // THORNS
 const thornMaterial=new THREE.MeshStandardMaterial({color:0x24472a,roughness:.9});
 
 const thorns=[];
 for(let i=0;i<9;i++){
- const geo=new THREE.ConeGeometry(.022,.1,8,4);
- geo.translate(0,.05,0);
- const p=geo.attributes.position;
+ const length=.085+(i*.618%1)*.04;
+ const geo=new THREE.ConeGeometry(.022,length,10,8);
+ geo.translate(0,length/2,0);
+ const p=geo.attributes.position,colors=[];
  for(let k=0;k<p.count;k++){
-  p.setX(k,p.getX(k)-Math.pow(p.getY(k)/.1,2)*.025);
+  const h=THREE.MathUtils.clamp(p.getY(k)/length,0,1);
+  p.setX(k,p.getX(k)*(1+1.6*Math.pow(1-h,3))+h*h*.035);
+  p.setZ(k,p.getZ(k)*.6);
+  const c=new THREE.Color(0x3d5c2b).lerp(new THREE.Color(0x7a3326),THREE.MathUtils.smoothstep(h,.1,.6))
+   .lerp(new THREE.Color(0xb08a62),THREE.MathUtils.smoothstep(h,.75,1));
+  colors.push(c.r,c.g,c.b);
  }
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
  geo.computeVertexNormals();
- const thorn=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x5a3b2a,roughness:.7}));
+ const thorn=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5}));
  const point=stemCurve.getPoint(.09+i*.095);
  const turn=i*2.4;
  thorn.position.set(point.x+Math.cos(turn)*.038,point.y,point.z-Math.sin(turn)*.038);
@@ -848,7 +923,7 @@ function createPetal({
    const v=i/rows,across=Math.abs(j/cols-.5)*2;
    const tone=kind==="petal"
     ?.45+.75*smooth(v*1.15)+.22*Math.pow(v,6)+.04*Math.sin(j*2.3+angle*5)*v
-    :.85+.3*v-.1*across;
+    :.8+.35*v+(across<.15?.3:0)+.08*Math.sin(i*1.7+j*2.9);
    base.clone().multiplyScalar(tone).toArray(shades,(i*(cols+1)+j)*3);
   }
  }
@@ -890,10 +965,13 @@ function createPetal({
 
     if(kind==="sepal"){
      // thin, pointed, curving up so the tip rests on the outer petals
-     const half=width*Math.pow(1-v,.75)*(.55+1.3*v);
+     const lobe=1+.3*Math.max(0,Math.sin(v*19+angle*3))*(v<.65?1:0);
+     const half=width*Math.pow(1-v,.9)*(.6+1.5*v)*lobe;
      x=u*2*half;
      y=-.06+v*length;
-     z=.07+(.055+.065*amount)*Math.sin(v*Math.PI/2)+(1-across*across)*.01*(1-v);
+     z=.07+(.055+.065*amount)*Math.sin(v*Math.PI/2)+(1-across*across)*.018*(1-v)
+       +Math.pow(across,2)*.007*Math.sin(v*Math.PI)
+       +Math.pow(v,6)*.012*amount;
     }else{
      const open=amount;
      const shape=Math.pow(Math.sin(v*Math.PI*.5),.55)*
@@ -939,7 +1017,7 @@ const sepals=[];
 for(let i=0;i<5;i++){
  sepals.push(createPetal({
   angle:i*Math.PI*2/5,
-  width:.05,length:.24,spread:0,
+  width:.052,length:.26,spread:0,
   color:0x285f30,kind:"sepal"
  }));
 }
@@ -1128,7 +1206,6 @@ const nightSky=['#0d1636','#152247','#1f315c','#2c4270','#405784','#546a92'];
 const duskSky=['#17152d','#40304e','#894653','#d16b57','#f5a46c','#ffdaa0'];
 const daySky=['#3f77bd','#5b91cf','#7eabdc','#a2c4e6','#c4daee','#e4eef2'];
 const skyStops=[0,.25,.48,.68,.83,1];
-const cloudBase=cloudLayers.map(l=>l.sprite.material.color.clone());
 let toNight=0,toDay=0;
 const mixed=(night,dusk,day)=>new THREE.Color(night).lerp(new THREE.Color(dusk),toNight).lerp(new THREE.Color(day),toDay);
 const amount=(night,dusk,day)=>THREE.MathUtils.lerp(THREE.MathUtils.lerp(night,dusk,toNight),day,toDay);
@@ -1177,10 +1254,8 @@ function updateDay(seconds){
  scene.fog.color.copy(mixed(0x27395f,0x9a5a52,0xa9bfd0));
  haze.material.color.copy(mixed(0x34508c,0xffffff,0xc4e0ff));
 
- cloudLayers.forEach((l,i)=>{
-  l.sprite.material.color.copy(cloudBase[i]).multiply(new THREE.Color(
-   amount(.25,1,1.3),amount(.33,1,1.5),amount(.55,1,1.85)));
- });
+ const cloudColor=mixed(0x56679a,0xe6aa98,0xffffff);
+ for(const cloud of clouds)for(const p of cloud.puffs)p.sprite.material.color.copy(cloudColor);
 
  if(skyFrame++%4===0){
   const g=ctx.createLinearGradient(0,0,0,512);
@@ -1209,65 +1284,75 @@ function animate(now){
   const dt=Math.min((now-previous)/1000,.05);
   previous=now;
 
-  // STEM GROWTH
-  const stemGrowth=smooth(t/3.8);
-  plantGroup.scale.y=Math.max(.001,stemGrowth);
+  // GROWTH: the stem tip rises from the soil and everything unfolds behind it
+  const grown=smooth(t/7);
 
   // SHARED WIND
   const windPhase=t*.85;
   const windStrength=.65+Math.sin(t*.23)*.15+Math.sin(t*.51)*.1;
   windUniform.value=t;
 
-  // STEM BENDING
+  // STEM GROWTH AND BENDING
   const bendX=Math.sin(windPhase)*.075*windStrength;
   const bendZ=Math.cos(windPhase*.8)*.045*windStrength;
 
   const stemPositions=stem.geometry.attributes.position;
   const array=stemPositions.array;
 
-  for(let i=0;i<array.length;i+=3){
-   const y=stemBasePositions[i+1];
-   const factor=Math.pow(THREE.MathUtils.clamp(y/3.45,0,1),2);
-   array[i]=stemBasePositions[i]+bendX*factor;
-   array[i+1]=stemBasePositions[i+1];
-   array[i+2]=stemBasePositions[i+2]+bendZ*factor;
+  for(let ring=0;ring<=48;ring++){
+   const full=stemCurve.getPointAt(ring/48);
+   const u=Math.min(ring/48,grown);
+   const centre=stemCurve.getPointAt(u);
+   const thick=(.45+.55*grown)*THREE.MathUtils.clamp(.3+(grown-u)*3+grown*grown*.7,0,1);
+   const factor=Math.pow(centre.y/3.45,2);
+   for(let side=0;side<=10;side++){
+    const i=(ring*11+side)*3;
+    array[i]=centre.x+(stemBasePositions[i]-full.x)*thick+bendX*factor;
+    array[i+1]=centre.y+(stemBasePositions[i+1]-full.y)*thick;
+    array[i+2]=centre.z+(stemBasePositions[i+2]-full.z)*thick+bendZ*factor;
+   }
   }
-
   stemPositions.needsUpdate=true;
   stem.geometry.computeVertexNormals();
+  stem.visible=grown>.001;
 
+  // THORNS sprout once the tip has passed them
   for(const thorn of thorns){
    const factor=Math.pow(thorn.base.y/3.45,2);
    thorn.mesh.position.x=thorn.base.x+bendX*factor;
    thorn.mesh.position.z=thorn.base.z+bendZ*factor;
+   thorn.mesh.scale.setScalar(Math.max(.001,smooth((grown-thorn.base.y/3.45)/.12)));
   }
 
-  // FLOWER FOLLOWS STEM
-  flower.position.x=bendX;
-  flower.position.z=bendZ;
+  // THE BUD rides the tip of the stem
+  const tip=stemCurve.getPointAt(grown);
+  const tipFactor=Math.pow(tip.y/3.45,2);
+  flower.position.set(tip.x+bendX*tipFactor,tip.y,tip.z+bendZ*tipFactor);
+  flower.visible=grown>.02;
+  flower.scale.setScalar(.25+.75*smooth((t-3)/6));
 
-  // LEAF MOVEMENT
+  // LEAVES start folded and small, then spread out
   for(let i=0;i<leaves.length;i++){
-   const phase=windPhase+i*1.7;
-   const base=leaves[i].userData.base,factor=Math.pow(base.y/3.45,2);
-   leaves[i].position.x=base.x+bendX*factor;
-   leaves[i].position.z=base.z+bendZ*factor;
-   leaves[i].rotation.x=-1.22+Math.sin(phase)*.035*windStrength;
-   leaves[i].rotation.z=Math.sin(phase)*.012*windStrength;
+   const leaf=leaves[i],base=leaf.userData.base,phase=windPhase+i*1.7;
+   const age=smooth((grown-base.y/3.45)/.27);
+   const factor=Math.pow(base.y/3.45,2);
+   leaf.visible=age>.001;
+   leaf.position.set(base.x+bendX*factor,base.y,base.z+bendZ*factor);
+   leaf.scale.set(Math.max(.001,age*age),Math.max(.001,age),Math.max(.001,age));
+   leaf.rotation.x=leaf.userData.tilt*(.2+.8*age)+Math.sin(phase)*.035*windStrength;
+   leaf.rotation.z=leaf.userData.roll+Math.sin(phase)*.012*windStrength;
   }
 
-  // SEPALS
-  const sepalGrowth=smooth((t-3.85)/.8);
+  // SEPALS wrap the bud, then fold back as it opens
   for(const s of sepals){
-   s.mesh.visible=sepalGrowth>.001;
-   s.mesh.scale.setScalar(Math.max(.001,sepalGrowth));
-   s.update(smooth((t-7)/4));
+   s.mesh.visible=true;
+   s.update(smooth((t-9)/5));
   }
 
-  // PETALS
-  const opening=smooth((t-7)/4)*.8;
+  // PETALS grow inside the bud, then open
+  const opening=smooth((t-9)/5)*.8;
   for(const p of petals){
-   const growth=smooth((t-4.05-p.delay)/1.6);
+   const growth=smooth((t-5-p.delay)/3.5);
    const localOpen=smooth((opening-p.delay)/.9);
    p.mesh.visible=growth>.001;
    p.mesh.scale.setScalar(Math.max(.001,growth));
@@ -1275,10 +1360,11 @@ function animate(now){
   }
 
   // FLOWER CENTRE
-  centreGroup.scale.setScalar(smooth((t-9)/1.2));
+  centreGroup.scale.setScalar(smooth((t-6)/2));
 
   flower.rotation.y=Math.sin(t*.45)*.025+Math.sin(windPhase)*.012;
-  flower.rotation.z=Math.sin(windPhase*.7)*.018;
+  flower.rotation.z=-2*bendX*tipFactor/3.45;
+  flower.rotation.x=2*bendZ*tipFactor/3.45;
 
   // PARTICLES
   const pos=particleGeometry.attributes.position;
@@ -1297,12 +1383,8 @@ function animate(now){
 
   // SUNLIGHT ANIMATION
 
-  // SLOW CLOUD MOVEMENT
-  for(const layer of cloudLayers){
-   layer.sprite.position.x=
-    layer.originalX+Math.sin(t*layer.speed+layer.phase)*1.15;
-   layer.sprite.position.y+=Math.sin(t*.12+layer.phase)*.0007;
-  }
+  // CLOUDS DRIFT AND CHANGE SHAPE
+  moveClouds(dt,now/1000);
  }
 
  updateDay(started?(now-dayStart)/1000:0);
@@ -1426,6 +1508,26 @@ seekBar.addEventListener('change',()=>{
  }
  seeking=false;
 });
+
+// HIDE UI: a tap brings it back, dragging and pinching still move the view
+let tap=null;
+document.getElementById('hideUI').addEventListener('click',()=>{
+ document.body.classList.add('clean');
+ const tip=document.getElementById('uiTip');
+ tip.classList.remove('show');
+ void tip.offsetWidth; // restart the fade each time
+ tip.classList.add('show');
+});
+addEventListener('pointerdown',e=>{
+ tap=e.isPrimary&&document.body.classList.contains('clean')?{x:e.clientX,y:e.clientY}:null;
+},true);
+addEventListener('pointerup',e=>{
+ if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<8){
+  document.body.classList.remove('clean');
+  document.getElementById('uiTip').classList.remove('show');
+ }
+ tap=null;
+},true);
 
 // START BUTTON
 startButton.addEventListener('click',()=>{
