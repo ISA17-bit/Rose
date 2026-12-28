@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "rose-in-bloom-v1.5";
+const CACHE_NAME = "rose-in-bloom-v1.6";
 
 const APP_FILES = [
   "./",
